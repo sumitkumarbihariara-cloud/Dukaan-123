@@ -554,7 +554,7 @@ const _r=W.render;W.render=()=>{_r();if(!W._np&&S.shop==='Meri Dukaan'&&!localSt
 </script><script>
 (()=>{const W=window,Q=s=>document.querySelector(s),LK=()=>S.lock||(S.lock={}),lk=d=>!!LK()[d],TD=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 //<pure
-const DEF=['Hyderabad = haydrabad, haidrabad, hydrabad, hayderabad','Mobile Bajar = mobile bajar, mobile bazar','Bablu = bablu bhaiyaa, bablu bhaiya','Munna','Rivera','Himanshu','Pawan','Png'];
+const DEF=['Hyderabad = haydrabad, haidrabad, hydrabad, hayderabad','Mobile Bajar = mobile bajar, mobile bazar','Bablu = bablu bhaiyaa, bablu bhaiya','Munna','Rivera','Himanshu','Siwam','Jafar','Pawan','Png'];
 const TL={try:'🧪 try',ret:'↩ wapas karna hai',retd:'✔ wapas kiya',bad:'🗑 kharab'};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1).toLowerCase():'';
 const SUP=()=>(S.sups&&S.sups.length?S.sups:DEF).map(l=>{const p=l.split('=');return{n:p[0].trim(),al:[p[0].trim(),...(p[1]?p[1].split(','):[])].map(s=>s.trim().toLowerCase()).filter(Boolean).sort((a,b)=>b.length-a.length)}});
@@ -945,7 +945,7 @@ const _r=W.render;W.render=()=>{_r();try{modeUI();supV();stV();ext2();
 <script>
 (()=>{const W=window,Q=s=>document.querySelector(s),{SIx,supOf2}=W._SM;
 Q('#sc2').insertAdjacentHTML('afterend','<div id="sc3" class="ch hid"></div>');
-const FAV=()=>S.fav&&S.fav.length?S.fav:['Hyderabad','Mobile Bajar','Bablu','Munna','Rivera','Himanshu'];
+const FAV=()=>S.fav&&S.fav.length?S.fav:['Hyderabad','Mobile Bajar','Munna','Rivera','Siwam','Jafar'];
 const inM=()=>{const b=Q('#sg button.p');return b&&b.dataset.a==='md:in'};
 function favUI(){Q('#sc2').innerHTML=FAV().map(s=>`<button data-a="sup2" data-s="${esc(s)}">🏪 ${esc(s)}</button>`).join('')+'<button data-a="favs">✏️ List</button>';if(!inM()){Q('#sc3').classList.add('hid');return}itm()}
 function itm(){const el=Q('#sc3'),v=q.value.trim();if(!inM()||!v){el.classList.add('hid');return}
@@ -1150,4 +1150,29 @@ const _r=W.render;W.render=()=>{_r();try{draw()}catch(e){console.error(e)}};
 </script>
 <script>
 (()=>{const W=window,_r=W.render;W.render=()=>{W._sc.clear();_r()}})();
-</script></body></html>
+</script><script>
+(()=>{const W=window,Q=s=>document.querySelector(s);
+const TH=[['','System'],['light','Light'],['dark','Dark'],['pastel','Pastel Pink'],['mint','Mint Sticker'],['night','Raat Lavender']],
+N=['#fde68a','#a7f3d0','#fbcfe8','#bfdbfe','#fed7aa','#ddd6fe'];
+document.head.insertAdjacentHTML('beforeend','<style id="cute">'+
+':root[data-t=pastel]{--bg:#fff1f7;--cd:#fff;--tx:#3a2540;--mu:#7a5a76;--ac:#db2777;--wa:#b45309;--bd:#f5d0e4;--br:22px}'+
+'[data-t=pastel] .hero{background:linear-gradient(135deg,#db2777,#a855f7);box-shadow:0 10px 24px rgba(219,39,119,.3)}[data-t=pastel] button,[data-t=pastel] .r,[data-t=pastel] .c{box-shadow:0 4px 12px rgba(219,39,119,.1)}[data-t=pastel] .r,[data-t=pastel] .c{border-radius:20px}[data-t=pastel] nav{border-radius:26px 26px 0 0;box-shadow:0 -6px 20px rgba(168,85,247,.2)}[data-t=pastel] nav button{box-shadow:none}'+
+':root[data-t=mint]{--bg:#fffbeb;--cd:#fff;--tx:#1f2937;--mu:#4b5563;--ac:#047857;--wa:#b45309;--bd:#1f2937;--br:16px}'+
+'[data-t=mint] button,[data-t=mint] input,[data-t=mint] .r,[data-t=mint] .c,[data-t=mint] .hero{border-width:2px;box-shadow:3px 3px 0 #1f2937}[data-t=mint] nav,[data-t=mint] nav button{box-shadow:none}[data-t=mint] .hero{border:2px solid #1f2937}'+
+N.map((c,i)=>`[data-t=mint] #sc2 button:not(.p):nth-child(6n+${i+1}){background:${c};color:#1f2937}`).join('')+
+':root[data-t=night]{--bg:#1e1b4b;--cd:#2e2a6b;--tx:#f5f3ff;--mu:#c4b5fd;--ac:#8b5cf6;--wa:#fbbf24;--bd:#4c4694}'+
+'[data-t=night] .hero{background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff;box-shadow:0 0 26px rgba(139,92,246,.5)}[data-t=night] nav{background:#16143a}[data-t=night] button.p{box-shadow:0 0 16px rgba(219,39,119,.4)}'+
+'</style>');
+const sel=Q('#s_t');if(sel)sel.innerHTML=TH.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const st=Q('header h1');if(st&&st.lastElementChild)st.lastElementChild.insertAdjacentHTML('beforeend',' <button data-a="tcy" aria-label="Theme badlo" style="min-height:32px;padding:0 10px">🎨</button>');
+const mo=Q('#v-more .tg2');if(mo)mo.insertAdjacentHTML('beforeend','<button data-a="tcy">🎨 Theme badlo</button>');
+Object.assign(act,{tcy:()=>{const i=TH.findIndex(t=>t[0]===(S.theme||'')),n=TH[(i+1)%TH.length];S.theme=n[0];sv();th();toast('Theme: '+n[1])}});
+})();
+</script>
+<script>
+(()=>{const Q=s=>document.querySelector(s);if(!/^(content|file):$/.test(location.protocol))return;
+Q('main').insertAdjacentHTML('afterbegin','<div id="dg" class="r k-task" style="border-left-width:6px"><b>⚠ Data kho sakta hai</b><br><small>Ye app file se khuli hai, isliye nayi file ya alag jagah kholne par data gayab dikhta hai aur browser ise saaf bhi kar sakta hai. Abhi Backup lo, phir app ko GitHub Pages par rakho.</small><div class="pb"><button class="p" data-a="bsh">📤 Backup bhejo</button><button data-a="dgx">Baad mein</button></div></div>');
+act.dgx=()=>Q('#dg').remove();
+})();
+</script>
+</body></html>
