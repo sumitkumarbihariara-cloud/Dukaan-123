@@ -606,7 +606,7 @@ function saman(){const el=Q('#v-saman'),mode=el.dataset.m||'day',L=[...A.values(
  const line=(x,z)=>`<div data-a="edit" data-id="${x.id}" style="padding:4px 0;border-top:1px solid var(--bd)">${z.items.length?z.items.map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw)}${z.shop?' <small>['+z.shop+']</small>':''}${z.ts?' <i>'+TL[z.ts]+'</i>':z.ret?' <i>↩ return</i>':''}${z.kh?' <small>kharid '+R(z.kh)+'</small>':''}</div>`;
  let h=`<h2>📦 Dusri dukan se saman</h2><div class="f2"><button data-a="smd" data-m="day"${mode==='day'?' class="p"':''}>📅 Din ke hisaab se</button><button data-a="smd" data-m="sup"${mode==='sup'?' class="p"':''}>🏪 Dukan ke hisaab se</button></div>`;
  if(mode==='day'){const D={};for(const x of L)(D[x.date]=D[x.date]||[]).push(x);const ds=Object.keys(D).sort().reverse();if(!D[S.date])ds.unshift(S.date);
-  h+=ds.slice(0,15).map(d=>{const g={};for(const x of D[d]||[]){const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z])}
+  h+=ds.map(d=>{const g={};for(const x of D[d]||[]){const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z])}
    return `<details class="dt"${d===S.date?' open':''}><summary><b>${fd(d)}</b>${d===S.date?' (active din)':''} — ${(D[d]||[]).length} entries, ${Object.keys(g).length} dukan</summary>`+(Object.entries(g).map(([s,a])=>`<div class="r k-repay"><b>🏪 ${esc(s)}</b>${a.map(([x,z])=>line(x,z)).join('')}</div>`).join('')||'<p class="mu">Is din koi saman nahi aaya.</p>')+'</details>'}).join('')}
  else{const T={};for(const x of L){const z=SIx(x),e=T[z.sup]||(T[z.sup]={n:0,last:x.date,it:{},kh:0});e.n++;e.kh+=z.kh||0;if(!z.ret)for(const i of z.items)e.it[i.n]=(e.it[i.n]||0)+i.q}
   h+=Object.entries(T).sort((a,b)=>b[1].n-a[1].n).map(([s,e])=>`<div class="r k-repay"><b>🏪 ${esc(s)}</b> — ${e.n} baar aaya <small>(aakhri: ${fd(e.last)})</small>${e.kh?'<br><small>kharid '+R(e.kh)+'</small>':''}<div class="bd">${Object.entries(e.it).sort((a,b)=>b[1]-a[1]).map(([n,q])=>esc(n)+' ×'+q).join(' • ')||'—'}</div></div>`).join('')||'<p class="mu">Abhi koi saman nahi.</p>'}
@@ -812,9 +812,9 @@ if(DEMO)Q('header h1').insertAdjacentHTML('afterend','<div class="lkb">🧪 DEMO
 let HL=[];
 const kvall=()=>new Promise(r=>{const g=db.transaction('kv').objectStore('kv').getAll();g.onsuccess=()=>r(g.result);g.onerror=()=>r([])});
 async function snap(){const d=TD();if(!A.size||await kvg('snap:'+d))return;await kvs('snap:'+d,{t:Date.now(),n:A.size,tx:[...A.values()]});
- for(const k of (await kvall()).filter(e=>e.k.startsWith('snap:')).map(e=>e.k).sort().reverse().slice(7))await new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=r;t.onerror=r})}
+}
 async function snl(){const L=(await kvall()).filter(e=>e.k.startsWith('snap:')).sort((a,b)=>b.k.localeCompare(a.k));
- Q('#snl').innerHTML=L.length?'<small>Auto backup (har din pehli baar kholne par, pichle 7 din):</small>'+L.map(e=>`<div class="r"><b>${fd(e.k.slice(5))}</b> • ${e.v.n} entries • ${Math.round(JSON.stringify(e.v.tx).length/1024)} KB<div class="pb"><button data-a="snm" data-k="${e.k}">♻ Merge restore</button><button data-a="snd" data-k="${e.k}">⬇ Download</button></div></div>`).join(''):'<small>Abhi koi auto backup nahi (kal se banega).</small>'}
+ Q('#snl').innerHTML=L.length?'<small>Auto backup (har din pehli baar kholne par):</small>'+L.map(e=>`<div class="r"><b>${fd(e.k.slice(5))}</b> • ${e.v.n} entries • ${Math.round(JSON.stringify(e.v.tx).length/1024)} KB<div class="pb"><button data-a="snm" data-k="${e.k}">♻ Merge restore</button><button data-a="snd" data-k="${e.k}">⬇ Download</button></div></div>`).join(''):'<small>Abhi koi auto backup nahi (kal se banega).</small>'}
 const _r=W.render;W.render=()=>{_r();try{Q('#ol').textContent=(navigator.onLine?'online':'offline')+' • LOCAL ONLY';if(!W._sn){W._sn=1;setTimeout(()=>snap().catch(()=>{}),20000)}if(!Q('#v-set').classList.contains('hid'))snl()}catch(e){console.error(e)}};
 if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>toast('🔄 App ka naya version aa gaya — app band karke dobara kholo'));
 W._V6={unc,pre,unitCost};
@@ -1184,7 +1184,7 @@ function detH(s,F){const cv=cov(),L=[...A.values()].filter(x=>x.kind==='stockin'
  (ds.map(d=>`<div class="r k-repay dsec"><b>${fd(d)}</b> <small>(${D[d].length} entries)</small>${D[d].map(([x,z])=>rowH(x,z,cv)).join('')}</div>`).join('')||'<p class="mu">Is dukan se abhi koi saman nahi.</p>')+
  `<details class="dt"><summary>📋 Kul kya kya aaya (item-wise)</summary>${Object.entries(IT).sort((a,b)=>(C[b[0]]||0)-(C[a[0]]||0)).map(([c,o])=>`<div style="padding:4px 0;border-top:1px solid var(--bd)"><b>${c} — ${C[c]}</b><br><small>${Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([n,q])=>esc(n)+' ×'+q).join(' • ')}</small></div>`).join('')||'—'}</details><h2>🧾 Payments / Receipts</h2>${rcRows(sups(s))}`}
 function dayH(){const cv=cov(),D={};for(const x of A.values())if(x.kind==='stockin'&&x.status!=='cancelled')(D[x.date]=D[x.date]||[]).push(x);const ds=Object.keys(D).sort().reverse();if(!D[S.date])ds.unshift(S.date);
- return`<input id="dsq" value="${esc(DQ)}" placeholder="🔍 Is list mein khojo (dukan ya item)" style="width:100%;margin:6px 0">`+ds.slice(0,14).map(d=>{const g={};let pc=0;for(const x of D[d]||[]){const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z]);if(!z.ret&&!z.ts)pc+=z.items.reduce((a,i)=>a+i.q,0)}
+ return`<input id="dsq" value="${esc(DQ)}" placeholder="🔍 Is list mein khojo (dukan ya item)" style="width:100%;margin:6px 0">`+ds.map(d=>{const g={};let pc=0;for(const x of D[d]||[]){const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z]);if(!z.ret&&!z.ts)pc+=z.items.reduce((a,i)=>a+i.q,0)}
   return`<details class="dt"${d===S.date?' open':''}><summary><b>${fd(d)}</b>${d===S.date?' (active din)':''} — ${(D[d]||[]).length} entries • ${Object.keys(g).length} dukan • ${pc} piece</summary>`+(Object.entries(g).map(([s,a])=>`<div class="r k-repay dsec"><b data-a="sdt" data-s="${esc(s)}" style="cursor:pointer">🏪 ${esc(s)} ›</b>${a.map(([x,z])=>rowH(x,z,cv)).join('')}</div>`).join('')||'<p class="mu">Is din koi saman nahi aaya.</p>')+'</details>'}).join('')}
 const GM=['Aapka din aaj ka bahut achha ho! Aaj ki bikri dher saari ho 🙏','Naya din, nayi umeed — aaj har customer muskurata hua jaaye 😊','Shubh Aarambh! Aaj ka din aapke liye laabh laaye 🪔','Mehnat rang layegi — aaj ka din aapka hai 💪','Chai pi lo, dukaan khol do, kamaal kar do! ☕','Har customer ek naya mauka hai. Aaj dil jeet lo 😄','Aaj ka target aapse chhota hai — aap bade ho! 🎯','Ek naya din, ek naya hisaab — sab ginti mein, sab bharose mein ✅','Aaj sab payment time par aayein 💸','Muskurao — customer ko pehla impression yahi milega 😁','Dukaan ON, dimag ON, josh ON! ⚡','Din shandaar rahega, bas shuruaat kar do 🚀','Sabr, mehnat aur muskaan — teeno saath rakhna aaj 🌟','Aap sab sambhaal lete ho. Aaj bhi kamaal hoga 👏'];
 const gdata=(d,hr,name)=>{const g=hr<12?['Good Morning','☀️']:hr<17?['Good Afternoon','🌤️']:['Good Evening','🌇'],doy=Math.floor((Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10))-Date.UTC(+d.slice(0,4),0,0))/864e5);return{t:g[0]+(name?' '+name:'')+'!',e:g[1],m:GM[doy%GM.length]}};
@@ -1326,4 +1326,113 @@ Object.assign(act,{
   render();toast(take.length+' entries wapas judi')}});
 })();
 
-</script></body></html>
+</script><script>
+// ===== Naye features: Quick date search, Profit report, Dheema stock, Compare =====
+(()=>{try{
+const W=window,Q=s=>document.querySelector(s);
+const TDY=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const p2=n=>String(n).padStart(2,'0');
+const mAdd=(mo,n)=>{const d=new Date(+mo.slice(0,4),+mo.slice(5,7)-1+n,1,12);return d.getFullYear()+'-'+p2(d.getMonth()+1)};
+const mLast=mo=>{const d=new Date(+mo.slice(0,4),+mo.slice(5,7),0,12);return mo+'-'+p2(d.getDate())};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mLabel=mo=>MN[+mo.slice(5,7)-1]+' '+mo.slice(0,4);
+const dDiff=(a,b)=>Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5);
+const INS={m:'profit',mo:null,d:30,cmp:'mm',c:['','','','']};
+
+// ---------- 1) Search: quick date buttons ----------
+Q('#sa').closest('.f2').insertAdjacentHTML('beforebegin','<div class="f2" style="grid-template-columns:repeat(3,1fr)"><button data-a="x_qd" data-k="td">Aaj</button><button data-a="x_qd" data-k="yd">Kal</button><button data-a="x_qd" data-k="w7">Pichle 7 din</button><button data-a="x_qd" data-k="tm">Is mahine</button><button data-a="x_qd" data-k="lm">Pichle mahine</button><button data-a="x_qd" data-k="all">Sab din</button></div>');
+function quick(k){const t=TDY(),mo=t.slice(0,7);let a='',b='';
+ if(k==='td')a=b=t;else if(k==='yd')a=b=sh(t,-1);else if(k==='w7'){a=sh(t,-6);b=t}
+ else if(k==='tm'){a=mo+'-01';b=t}else if(k==='lm'){const l=mAdd(mo,-1);a=l+'-01';b=mLast(l)}
+ Q('#sa').value=a;Q('#sb').value=b;try{lim=50}catch(e){}W.srch()}
+
+// ---------- shared: stats for a date range ----------
+function stat(from,to){
+ const L=[...A.values()].filter(x=>x.date>=from&&x.date<=to&&x.status!=='cancelled'),m=sum(L);
+ let sc=0,cc=0,ca=0,cost=0;const miss=[],cat={},it={};
+ for(const x of L){if(x.kind!=='sale'||x.status!=='ok')continue;sc++;
+  if(x.cost!=null){cc++;ca+=x.amt;cost+=x.cost;const p=x.amt-x.cost,c=x.cat||'Other';
+   const e=cat[c]||(cat[c]={n:0,s:0,p:0});e.n++;e.s+=x.amt;e.p+=p;
+   const k=(x.raw||'').replace(/[\d₹,.\/@]+/g,'').replace(/\b(udhaar|due|warranty|din|cost|sell|sale|pending)\b/gi,'').replace(/\s+/g,' ').trim().toLowerCase().slice(0,28)||'other';
+   const i=it[k]||(it[k]={n:0,p:0});i.n++;i.p+=p}
+  else miss.push(x)}
+ return{m,sc,cc,ca,cost,prof:ca-cost,miss,cat,it}}
+
+// ---------- 3) Profit report ----------
+function drawProfit(){
+ const mo=INS.mo,s=stat(mo+'-01',mLast(mo)),m=s.m,pc=s.ca?Math.round(s.prof/s.ca*100):0,mp=s.sc-s.cc;
+ const net=s.prof-m.exp-m.ref;
+ let h=`<div class="f2"><button data-a="x_mp">◀ ${mLabel(mAdd(mo,-1))}</button><button data-a="x_mn">${mLabel(mAdd(mo,1))} ▶</button></div><h2>💰 Profit — ${mLabel(mo)}</h2>`;
+ h+=`<div class="g"><div class="c"><small>Kul sales</small><b>${R(m.sales)}</b><small>${s.sc} bill</small></div><div class="c"><small>Kharcha</small><b>${R(m.exp)}</b>${m.ref?`<small>Refund ${R(m.ref)}</small>`:''}</div>`
+  +`<div class="c"><small>Profit (jahan cost likha)</small><b style="color:${s.prof>=0?'#0b8a4a':'#d33'}">${R(s.prof)}</b><small>${s.cc?pc+'% margin • '+s.cc+' bill':'abhi koi cost nahi'}</small></div>`
+  +`<div class="c"><small>Profit − kharcha − refund</small><b style="color:${net>=0?'#0b8a4a':'#d33'}">${R(net)}</b><small>${mp?'andaaza (neeche dekho)':'is mahine ka net'}</small></div></div>`;
+ if(!s.sc)return h+'<p class="mu">Is mahine koi confirmed sale nahi.</p>';
+ if(mp)h+=`<div class="r k-task"><b>⚠ ${mp} bill mein cost nahi likha</b> (sales ${R(m.sales-s.ca)})<br><small>Inka profit gina nahi gaya, isliye asli profit upar se zyada ho sakta hai. Entry mein "cost 120" likho ya entry kholkar theek karo.</small></div>`;
+ const cats=Object.entries(s.cat).sort((a,b)=>b[1].p-a[1].p);
+ if(cats.length)h+='<h2>Category ke hisaab se</h2>'+cats.map(([c,e])=>`<div class="r"><b>${esc(c)}</b> — profit <b>${R(e.p)}</b><br><small>${e.n} bill • sales ${R(e.s)} • ${e.s?Math.round(e.p/e.s*100):0}% margin</small></div>`).join('');
+ const its=Object.entries(s.it).sort((a,b)=>b[1].p-a[1].p).slice(0,6);
+ if(its.length)h+='<h2>Sabse zyada kamai wali cheezein</h2>'+its.map(([k,e])=>`<div class="r"><b>${esc(k)}</b> — ${R(e.p)} <small>(${e.n} baar)</small></div>`).join('');
+ if(mp){h+=`<h2>Cost nahi likha (${mp})</h2>`+s.miss.sort((a,b)=>b.amt-a.amt).slice(0,15).map(x=>(W.row||row)(x,1)).join('');if(mp>15)h+=`<p class="mu">…aur ${mp-15} bill. Search mein date daal ke dekho.</p>`}
+ return h}
+
+// ---------- 5) Dheema bikne wala stock ----------
+function drawSlow(){
+ const td=TDY(),st=W._SM.stock3(),last={},lin={};
+ for(const x of A.values()){if(x.status==='cancelled')continue;
+  if(x.kind==='sale'&&x.status==='ok'){for(const l of x.sk||[]){const n=W.nk(l.n);if(!last[n]||x.date>last[n])last[n]=x.date}}
+  else if(x.kind==='stockin'){const z=W._SM.SIx(x);if(z.ret)continue;for(const i of z.items)if(!lin[i.n]||x.date>lin[i.n])lin[i.n]=x.date}}
+ const all=Object.values(st).filter(e=>e.q>0),N=INS.d,R2=[];
+ for(const e of all){const ls=last[e.n],li=lin[e.n];let days,note;
+  if(ls){days=dDiff(td,ls);note='aakhri bikri '+fd(ls)}
+  else if(li){days=dDiff(td,li);note='abhi tak bika nahi • saman aaya '+fd(li)}
+  else{days=99999;note='bikri/aamad ka record nahi'}
+  if(days>=N)R2.push({e,days,note})}
+ R2.sort((a,b)=>b.days-a.days);
+ let h=`<h2>🐌 Dheema bikne wala saman</h2><small class="mu">Jo stock mein pada hai par itne din se bika nahi:</small><div class="f2" style="grid-template-columns:repeat(3,1fr);margin:6px 0">${[30,60,90].map(d=>`<button data-a="x_sd" data-d="${d}"${INS.d===d?' class="p"':''}>${d}+ din</button>`).join('')}</div>`;
+ h+=R2.length?`<p><b>${R2.length}</b> item (kul ${all.length} item stock mein) • ${R2.reduce((a,x)=>a+x.e.q,0)} piece</p>`+R2.map(({e,days,note})=>`<div class="r k-task"><b>${esc(e.n)}</b> — ${e.q} piece${days<99999?' • <b>'+days+' din</b>':''}<br><small>${note} • Shop 1: ${e.sh['Shop 1']}, Shop 2: ${e.sh['Shop 2']}</small></div>`).join(''):`<p class="mu">${N}+ din se na bika hua koi saman nahi mila 👍</p>`;
+ return h+'<p class="mu"><small>Ye tabhi sahi hai jab bikri ki entry stock ke item se judi ho (jaise "Hyderabad cover" bikne par stock se ghatta hai). Jo bikri stock se nahi judi, uska record yahan nahi aata.</small></p>'}
+
+// ---------- 6) Compare ----------
+function rng(p){const d=S.date,mo=d.slice(0,7),pm=mAdd(mo,-1),dom=+d.slice(8),pl=mLast(pm),pd=Math.min(dom,+pl.slice(8));
+ if(p==='dd')return{a:[d,d],b:[sh(d,-1),sh(d,-1)],la:fd(d),lb:fd(sh(d,-1))};
+ if(p==='mm')return{a:[mo+'-01',d],b:[pm+'-01',pm+'-'+p2(pd)],la:mLabel(mo)+' (1–'+dom+')',lb:mLabel(pm)+' (1–'+pd+')'};
+ if(p==='mf')return{a:[mo+'-01',d],b:[pm+'-01',pl],la:mLabel(mo)+' (ab tak)',lb:mLabel(pm)+' (poora)'};
+ const c=INS.c;return{a:[c[0],c[1]],b:[c[2],c[3]],la:fd(c[0])+' – '+fd(c[1]),lb:fd(c[2])+' – '+fd(c[3])}}
+function drawCmp(){
+ const P=[['dd','Aaj vs Kal'],['mm','Is mahina vs pichla (same din tak)'],['mf','Is mahina vs pichla poora'],['c','Apni dates']];
+ let h=`<h2>⚖️ Compare</h2><div class="f2">${P.map(([k,t])=>`<button data-a="x_cs" data-p="${k}"${INS.cmp===k?' class="p"':''}>${t}</button>`).join('')}</div>`;
+ if(INS.cmp==='c')h+=`<div class="fm" style="margin:6px 0"><small>Pehli period (A)</small><div class="f2"><input type="date" id="xc0" value="${INS.c[0]}"><input type="date" id="xc1" value="${INS.c[1]}"></div><small>Doosri period (B)</small><div class="f2"><input type="date" id="xc2" value="${INS.c[2]}"><input type="date" id="xc3" value="${INS.c[3]}"></div><button class="p" data-a="x_cg">Compare karo</button></div>`;
+ const r=rng(INS.cmp);
+ if(!r.a[0]||!r.a[1]||!r.b[0]||!r.b[1])return h+'<p class="mu">Chaaron dates bharo, phir "Compare karo" dabao.</p>';
+ if(r.a[0]>r.a[1]||r.b[0]>r.b[1])return h+'<p class="mu">Date galat hai — "se" ki date "tak" se pehle honi chahiye.</p>';
+ const A1=stat(r.a[0],r.a[1]),B1=stat(r.b[0],r.b[1]);
+ const rows=[['Sales',A1.m.sales,B1.m.sales,1],['Mila (cash+UPI)',A1.m.rec,B1.m.rec,1],['Kharcha',A1.m.exp,B1.m.exp,-1],['Udhaar bana',A1.m.cr,B1.m.cr,-1],['Bill ginti',A1.m.jobs,B1.m.jobs,1,1],['Profit (cost wali sales)',A1.prof,B1.prof,1]];
+ h+=`<div class="r"><b>A:</b> ${esc(r.la)}<br><b>B:</b> ${esc(r.lb)}</div>`;
+ h+=rows.map(([t,a,b,g,n])=>{const d=a-b,pc=b?Math.round(d/Math.abs(b)*100):null,col=d===0?'var(--mu)':(d*g>0?'#0b8a4a':'#d33'),f=n?(v=>String(v)):R;
+  return `<div class="r"><b>${t}</b><br>A <b>${f(a)}</b> • B ${f(b)}<br><span style="color:${col};font-weight:700">${d>0?'▲ +':d<0?'▼ −':''}${f(Math.abs(d))}${pc==null?'':' ('+(d>0?'+':d<0?'−':'')+Math.abs(pc)+'%)'}</span></div>`}).join('');
+ const mp=A1.sc-A1.cc+B1.sc-B1.cc;
+ if(mp)h+=`<p class="mu"><small>Profit sirf un bills ka hai jin mein cost likha hai (${mp} bill mein cost nahi).</small></p>`;
+ return h+'<p class="mu"><small>Hara = achha, laal = dhyan do (kharcha/udhaar badhna laal dikhta hai).</small></p>'}
+
+// ---------- view wiring ----------
+Q('main').insertAdjacentHTML('beforeend','<section id="v-ins" class="hid"></section>');
+function draw(){const el=Q('#v-ins');if(!el||el.classList.contains('hid'))return;
+ const T=[['profit','💰 Profit'],['slow','🐌 Dheema stock'],['cmp','⚖️ Compare']];
+ let h=`<div class="f2" style="grid-template-columns:auto 1fr;margin-bottom:6px"><button data-a="v:more">← Wapas</button><span></span></div><div class="f2" style="grid-template-columns:repeat(3,1fr);margin-bottom:6px">${T.map(([k,t])=>`<button data-a="x_tb" data-m="${k}"${INS.m===k?' class="p"':''}>${t}</button>`).join('')}</div>`;
+ try{h+=INS.m==='profit'?drawProfit():INS.m==='slow'?drawSlow():drawCmp()}catch(e){console.error(e);h+='<p class="mu">Kuch gadbad hui, dobara try karo.</p>'}
+ el.innerHTML=h}
+const _sv=W.setv;W.setv=v=>{Q('#v-ins').classList.toggle('hid',v!=='ins');_sv(v)};
+const _rn=W.render;W.render=()=>{_rn();try{draw()}catch(e){console.error(e)}};
+Q('#v-more .tg2').insertAdjacentHTML('beforeend','<button data-a="x_pf">💰 Profit report</button><button data-a="x_sl">🐌 Dheema stock</button><button data-a="x_cp">⚖️ Compare</button>');
+const open=m=>{INS.m=m;if(!INS.mo)INS.mo=S.date.slice(0,7);setv('ins');draw();window.scrollTo(0,0)};
+Object.assign(act,{
+ x_qd:b=>quick(b.dataset.k),
+ x_pf:()=>open('profit'),x_sl:()=>open('slow'),x_cp:()=>open('cmp'),
+ x_tb:b=>{INS.m=b.dataset.m;draw()},
+ x_mp:()=>{INS.mo=mAdd(INS.mo,-1);draw()},x_mn:()=>{INS.mo=mAdd(INS.mo,1);draw()},
+ x_sd:b=>{INS.d=+b.dataset.d;draw()},
+ x_cs:b=>{INS.cmp=b.dataset.p;if(INS.cmp==='c'&&!INS.c[0]){const t=S.date,mo=t.slice(0,7);INS.c=[mo+'-01',t,mAdd(mo,-1)+'-01',mLast(mAdd(mo,-1))]}draw()},
+ x_cg:()=>{INS.c=[0,1,2,3].map(i=>Q('#xc'+i).value);draw()}});
+}catch(e){console.error('Naye features load nahi hue:',e)}})();
+</script>
+</body></html>
