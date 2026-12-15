@@ -920,12 +920,12 @@ function modeUI(){const b=Q('#sg button.p'),m=b?b.dataset.a.slice(3):'sale';
 document.addEventListener('click',e=>{if(e.target.closest('[data-a^="md:"]'))setTimeout(modeUI,20)});
 // 2) Saman > Dukan ke hisaab se: category chips + item search
 function supV(){const el=Q('#v-saman');if(el.classList.contains('hid')||el.dataset.m!=='sup')return;
- const T={};for(const x of A.values()){if(x.kind!=='stockin'||x.status==='cancelled')continue;const z=SIx(x),e=T[z.sup]||(T[z.sup]={n:0,last:x.date,p:0,c:{},kh:0,it:{}});e.n++;if(x.date>e.last)e.last=x.date;e.kh+=z.kh||0;
+ const T={};for(const x of A.values()){if(x.kind!=='stockin'||x.status==='cancelled')continue;const z=SIx(x),e=T[z.sup]||(T[z.sup]={n:0,r:0,last:x.date,p:0,c:{},kh:0,it:{}});z.ret?e.r++:e.n++;if(x.date>e.last)e.last=x.date;e.kh+=z.kh||0;
   if(!z.ret)for(const i of z.items){const k=cat(i.n);e.c[k]=(e.c[k]||0)+i.q;e.p+=i.q;e.it[i.n]=(e.it[i.n]||0)+i.q}}
  SU=T;const f=el.querySelector('.f2'),h=el.querySelector('h2');
  el.innerHTML=(h?h.outerHTML:'')+(f?f.outerHTML:'')+`<input id="ssq" value="${esc(SQ)}" placeholder="🔍 Dukan ya item khojo (y12 folder, battery...)">`+
- (Object.entries(T).sort((a,b)=>b[1].n-a[1].n).map(([s,e])=>{const top=Object.entries(e.it).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,q])=>esc(n)+' ×'+q).join(' • ');
-  return `<div class="r k-repay sc" data-a="sdt" data-s="${esc(s)}" data-k="${esc((s+' '+Object.keys(e.it).join(' ')).toLowerCase())}" style="cursor:pointer"><b>🏪 ${esc(s)} ›</b> <small>— ${e.n} baar • ${e.p} piece • aakhri ${fd(e.last)}</small>${e.kh?'<br><small>kharid '+R(e.kh)+'</small>':''}<div>${Object.entries(e.c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tc">${k} ×${v}</span>`).join('')}</div>${top?'<small>Sabse zyada: '+top+'</small>':''}</div>`}).join('')||'<p class="mu">Abhi koi saman nahi.</p>');flt()}
+ (Object.entries(T).sort((a,b)=>b[1].n-a[1].n).map(([s,e])=>{const tp=Object.entries(e.it).sort((a,b)=>b[1]-a[1]).slice(0,3),mx=tp.length?tp[0][1]:1,nm=esc(s);
+   return `<div class="r k-repay sc" data-a="sdt" data-s="${nm}" data-k="${esc((s+' '+Object.keys(e.it).join(' ')).toLowerCase())}" style="cursor:pointer"><div class="sch"><span class="sav">${esc((s.trim().charAt(0)||'?').toUpperCase())}</span><div class="scn"><b>${nm} ›</b><small>${e.n} baar • ${e.p} piece${e.r?' • ↩ '+e.r+' return':''}${e.kh?' • kharid '+R(e.kh):''}</small></div><span class="spl">aakhri ${fd(e.last).slice(0,5)}</span></div><div class="scc">${Object.entries(e.c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tc">${k} ×${v}</span>`).join('')}</div>${tp.length?'<div class="sbs"><small>Sabse zyada aaya</small>'+tp.map(([n,q])=>'<div class="sbr"><span>'+esc(n)+'</span><i><u style="width:'+Math.max(8,Math.round(q/mx*100))+'%"></u></i><em>'+q+'</em></div>').join('')+'</div>':''}</div>`}).join('')||'<p class="mu">Abhi koi saman nahi.</p>');flt()}
 function flt(){const t=SQ.trim().toLowerCase();QA('#v-saman .sc').forEach(c=>{const hit=!t||c.dataset.k.includes(t);c.classList.toggle('hid',!hit);const m=c.querySelector('.mt');if(m)m.remove();
  if(t&&hit&&SU[c.dataset.s]){const l=Object.entries(SU[c.dataset.s].it).filter(e=>e[0].includes(t)).map(e=>esc(e[0])+' ×'+e[1]).join(', ');if(l)c.insertAdjacentHTML('beforeend','<div class="mt"><small>✅ '+l+'</small></div>')}})}
 // 3) Stock search
@@ -1015,7 +1015,7 @@ const lk=d=>!!(S.lock&&S.lock[d]),dt=t=>new Date(t).toLocaleDateString('en-IN',{
 // har dukan: kharid, diya, aur payment-done ke baad aaye naye saman ki ginti
 function pm(){const T={},pd=S.pd||{},g=s=>T[s]||(T[s]={k:0,d:0,n:0});
  for(const x of A.values()){if(x.status==='cancelled')continue;
-  if(x.kind==='stockin'){const z=SIx(x),e=g(z.sup),p=pd[z.sup];e.k+=z.kh||0;e.d+=x.paid||0;if(!p||x.created>p.t)e.n++}
+  if(x.kind==='stockin'){const z=SIx(x),e=g(z.sup),p=pd[z.sup];e.k+=z.kh||0;e.d+=x.paid||0;if(!z.ret&&(!p||x.created>p.t))e.n++}
   else if(x.kind==='suppay'&&x.sup)g(canon(x.sup)).d+=x.amt||0}
  return T}
 function row(s,T){const e=T[s]||{k:0,d:0,n:0},p=(S.pd||{})[s],B=e.k-e.d;
@@ -1158,7 +1158,7 @@ const CATS=[['🔋 Battery',/batter|^b[nl]\s?\d/],['📱 Folder',/folder/],['�
 const cat=n=>{for(const[l,r]of CATS)if(r.test(n))return l;return'📦 Aur'};
 const led=s=>{const e=lcache().L[s]||{k:0,d:0};return{k:e.k,d:e.d,b:e.k-e.d}};
 const cov=()=>{const m={};for(const x of A.values())if(x.kind==='suppay'&&x.status!=='cancelled'&&x.pi)for(const p of x.pi)m[p.id]=x;return m};
-let LC={v:-1};const lcache=()=>{const sk=JSON.stringify(S.sups||0);if(LC.v===W._dv&&LC.k===sk)return LC;const L={},U={},cv=cov();for(const x of A.values()){if(x.status==='cancelled')continue;if(x.kind==='stockin'){const z=SIx(x),e=L[z.sup]||(L[z.sup]={k:0,d:0});e.k+=z.kh||0;e.d+=x.paid||0;if(!x.ts&&!cv[x.id])(U[z.sup]=U[z.sup]||[]).push([x,z])}else if(x.kind==='suppay'&&x.sup){const s=canon(x.sup),e=L[s]||(L[s]={k:0,d:0});e.d+=x.amt||0}}for(const s in U)U[s].sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[0].created-a[0].created);return LC={v:W._dv,k:sk,L,U}};
+let LC={v:-1};const lcache=()=>{const sk=JSON.stringify(S.sups||0);if(LC.v===W._dv&&LC.k===sk)return LC;const L={},U={},cv=cov();for(const x of A.values()){if(x.status==='cancelled')continue;if(x.kind==='stockin'){const z=SIx(x),e=L[z.sup]||(L[z.sup]={k:0,d:0});e.k+=z.kh||0;e.d+=x.paid||0;if(!x.ts&&!z.ret&&!cv[x.id])(U[z.sup]=U[z.sup]||[]).push([x,z])}else if(x.kind==='suppay'&&x.sup){const s=canon(x.sup),e=L[s]||(L[s]={k:0,d:0});e.d+=x.amt||0}}for(const s in U)U[s].sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[0].created-a[0].created);return LC={v:W._dv,k:sk,L,U}};
 const unpaid=s=>lcache().U[s]||[];
 const iTxt=(x,z)=>z.items.length?z.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', '):x.raw;
 function rcText(r){const ln='------------------------------',L=r.pl||[];
@@ -1192,7 +1192,45 @@ const shouldGreet=(gr,d)=>!(gr&&gr[d]);
 //v10>
 // ---------- UI: dialogs + styles ----------
 document.head.insertAdjacentHTML('beforeend','<style>.er{padding:6px 0;border-top:1px solid var(--bd)}.pdb{color:#0b8a4a;font-weight:700;font-size:12px;white-space:nowrap}.upb{color:var(--wa);font-size:12px;white-space:nowrap}.tc.p{background:var(--ac);color:#fff;border-color:var(--ac)}.pi{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-top:1px solid var(--bd)}.pi input{min-height:0;width:22px;height:22px;flex:none}.gm{text-align:center}.gm .top{background:var(--ac);color:#fff;border-radius:18px;padding:16px 10px}:root[data-t=dark] .gm .top{color:#04210f}.gm .em{font-size:62px;line-height:1.1;animation:pop .55s cubic-bezier(.2,1.4,.4,1) both}.gm h2{font-size:25px;margin:4px 0}.gm .msg{font-size:17px;line-height:1.45;margin:10px 4px}.gm .gc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.gm .gc span{background:var(--cd);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px}</style>');
-document.body.insertAdjacentHTML('beforeend',`<dialog id="pyd"><div class="fm"><h2 id="pyh"></h2><small id="pys"></small><div id="pyl" style="max-height:34vh;overflow:auto"></div><div class="f2"><button data-a="pya">✔ Sab chuno</button><button data-a="pyc">✖ Saaf</button></div><small id="pyt"></small><label>Kitna payment kar rahe ho (₹)<input id="pya2" inputmode="decimal"></label><div class="f2"><label>Method<select id="pym"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">Other</option></select></label><label>Note (optional)<input id="pyn"></label></div><small id="pye" style="color:#d33"></small><div class="f2"><button class="p" data-a="pyo">🧾 Save + Receipt</button><button data-a="pyx">Band</button></div></div></dialog>
+document.head.insertAdjacentHTML('beforeend',`<style>#v-saman .sc{border-radius:14px;padding:12px;margin:10px 0;border-left:4px solid var(--ac)}
+#v-saman .sc.bk{border-left-color:var(--wa)}
+.sch{display:flex;align-items:center;gap:10px}
+.sav{width:40px;height:40px;border-radius:50%;background:#e3f4ea;color:var(--ac);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.scn{flex:1;min-width:0}.scn b{display:block;font-size:17px}.scn small{display:block;line-height:1.3}
+.spl{font-size:12px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:2px 9px;color:var(--mu);white-space:nowrap}
+.scc{margin:10px 0 2px}#v-saman .sc .tc{font-size:12.5px;padding:2px 9px;margin:0 4px 5px 0}
+.sbs{margin:6px 0 2px}.sbs small{font-size:12px}
+.sbr{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.sbr span{width:96px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbr i{flex:1;height:6px;border-radius:3px;background:var(--bg);display:block}.sbr u{display:block;height:6px;border-radius:3px;background:var(--ac)}.sbr em{font-style:normal;font-weight:700;min-width:22px;text-align:right}
+#v-saman .pyr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#v-saman .pyr small{grid-column:1/-1;display:flex;align-items:center;background:#fff4df;color:var(--wa);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:600}
+#v-saman .pyr.dn small{background:#e3f4ea;color:var(--ac)}
+#v-saman .pyr button{min-height:44px;border-radius:12px}
+#pyd .pyh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#pyd .pyh h2{margin:0;font-size:19px}
+#pyd .pyx{min-height:36px;width:36px;padding:0;border-radius:50%;flex:none}
+#pyd #pys{display:block;margin-top:2px;line-height:1.3}
+#pyd .pyb{display:flex;gap:6px;justify-content:flex-end}#pyd .pyb button{min-height:32px;padding:2px 12px;font-size:13px;border-radius:99px}
+#pyd #pyl{max-height:32vh;overflow:auto}
+#pyd .pi{display:flex!important;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;margin:0 0 8px;background:var(--cd);font-size:15px;color:var(--tx);cursor:pointer}
+#pyd .pi.on{background:#e3f4ea;border-color:var(--ac)}
+#pyd .pi input{-webkit-appearance:none;appearance:none;width:24px;height:24px;min-height:0;margin:0;border-radius:50%;border:2px solid var(--bd);background:var(--cd);flex:none;display:grid;place-content:center}
+#pyd .pi input:checked{background:var(--ac);border-color:var(--ac)}#pyd .pi input:checked::after{content:'✓';color:#fff;font-size:15px;font-weight:800;line-height:1}
+#pyd .pt{flex:1;min-width:0}#pyd .pn{display:block;font-weight:600;word-break:break-word}#pyd .pt small{font-size:12px}
+#pyd .ps{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:0 7px;margin-left:4px}
+#pyd .pk{font-weight:700;white-space:nowrap}#pyd .pk.no{font-weight:400;font-size:12px;color:var(--mu)}
+#pyd #pyt{display:block;border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;font-size:13px}
+#pyd .plb{display:block;font-size:13px;color:var(--mu);margin-top:4px}
+#pyd .pyamt{display:flex;align-items:center;gap:8px;border:2px solid var(--ac);border-radius:14px;padding:0 14px;background:var(--cd)}
+#pyd .pyamt span{font-size:24px;color:var(--mu)}
+#pyd .pyamt input{border:0;outline:0;background:transparent;font-size:26px;font-weight:800;flex:1;min-width:0;min-height:52px;padding:6px 0}
+#pyd .pymc{display:flex;flex-wrap:wrap;gap:6px}#pyd .pymc button{min-height:38px;padding:4px 16px;border-radius:99px;font-size:14px}
+#pyd .pymc button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#pyd .pys2{min-height:52px;font-size:17px;border-radius:14px;margin-top:4px}#pyd .pyq{border:0;background:none;color:var(--mu)}
+:root[data-t=dark] .sav,:root[data-t=dark] #pyd .pi.on,:root[data-t=dark] #v-saman .pyr.dn small{background:#0f3a2a}
+:root[data-t=dark] #v-saman .pyr small{background:#3b2b0e}
+:root[data-t=dark] #v-saman .pyr.dn small{background:#0f3a2a}</style>`);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pymc button');if(!b)return;Q('#pym').value=b.dataset.m;QA('#pymc button').forEach(x=>x.classList.toggle('on',x===b))});
+document.body.insertAdjacentHTML('beforeend',`<dialog id="pyd"><div class="fm"><div class="pyh"><div><h2 id="pyh"></h2><small id="pys"></small></div><button class="pyx" data-a="pyx" aria-label="Band">✕</button></div><div class="pyb"><button data-a="pya">✔ Sab chuno</button><button data-a="pyc">✖ Saaf</button></div><div id="pyl"></div><small id="pyt"></small><small class="plb">Kitna payment kar rahe ho</small><div class="pyamt"><span>₹</span><input id="pya2" inputmode="decimal" placeholder="0"></div><small class="plb">Method</small><select id="pym" class="hid"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option><option value="other">Other</option></select><div class="pymc" id="pymc"><button type="button" data-m="cash" class="on">Cash</button><button type="button" data-m="upi">UPI</button><button type="button" data-m="bank">Bank</button><button type="button" data-m="other">Other</button></div><input id="pyn" placeholder="Note (optional)"><small id="pye" style="color:#d33"></small><button class="p pys2" data-a="pyo">🧾 Save aur Receipt banao</button><button class="pyq" data-a="pyx">Band karo</button></div></dialog>
 <dialog id="rcv"><div class="fm"><pre id="rct" style="white-space:pre-wrap;margin:0;font:13px/1.45 ui-monospace,monospace"></pre><div class="f2"><button class="p" data-a="rcc">📋 Copy</button><button data-a="rcw">💬 WhatsApp</button><button data-a="rcp">🖨 Print</button><button data-a="rcx">❌ Cancel receipt</button></div><button data-a="rcz">Band</button></div></dialog>
 <dialog id="rcd"><div class="fm"><h2 id="rch"></h2><div id="rcb" style="max-height:60vh;overflow:auto"></div><button data-a="rcz2">Band</button></div></dialog>
 <dialog id="gmd"><div class="gm"><div class="top"><div class="em" id="gme"></div><h2 id="gmt"></h2><small id="gmd2" style="color:inherit;opacity:.9"></small></div><div class="msg" id="gmm"></div><div class="gc" id="gmc"></div><button class="p" data-a="gmx" style="width:100%">🚀 Shuru karein</button></div></dialog>`);
@@ -1202,10 +1240,11 @@ Q('#hl').insertAdjacentHTML('beforebegin','<button data-a="gnm">👤 Greeting me
 let PD={s:'',sel:new Set(),touched:0},RV=null,RL='';
 const sumSel=()=>{let k=0,ok=true;for(const id of PD.sel){const x=A.get(id);if(!x)continue;const z=SIx(x);if(z.kh)k+=z.kh;else ok=false}
  Q('#pyt').textContent=PD.sel.size?PD.sel.size+' saman chune'+(k?' • ₹ wale saman ka jod: '+R(k):'')+(ok?'':' • kuch saman ka daam likha nahi, amount khud likho'):'Koi saman nahi chuna';
- if(!PD.touched&&PD.sel.size&&ok&&k)Q('#pya2').value=k/100};
+ if(!PD.touched&&PD.sel.size&&ok&&k)Q('#pya2').value=k/100;QA('#pyl .pi').forEach(l=>{const c=l.querySelector('input');l.classList.toggle('on',!!(c&&c.checked))})};
 function drawPay(){const U=unpaid(PD.s),l=led(PD.s);Q('#pyh').textContent='💵 '+PD.s+' ko payment';
- Q('#pys').textContent=U.length?'Kin saman ka payment kar rahe ho? Tick karo. (₹ wale saman ka baaki: '+R(Math.max(l.b,0))+')':'Is dukan ke sab saman ka payment ho chuka hai.';
- Q('#pyl').innerHTML=U.map(([x,z])=>`<label class="pi"><input type="checkbox" data-id="${x.id}"${PD.sel.has(x.id)?' checked':''}><span>${fd(x.date)} • ${esc(iTxt(x,z))}${z.shop?' <small>['+z.shop+']</small>':''}${z.kh?' <b>'+R(z.kh)+'</b>':''}</span></label>`).join('')||'<p class="mu">Koi baaki saman nahi. Phir bhi advance / on-account payment likh sakte ho.</p>';sumSel()}
+ Q('#pys').textContent=U.length?U.length+' saman baaki'+(l.b>0?' • ₹ wale saman ka baaki: '+R(l.b):'')+' — jin ka payment kar rahe ho, tick karo':'Is dukan ke sab saman ka payment ho chuka hai.';
+ Q('#pyl').innerHTML=U.map(([x,z])=>`<label class="pi${PD.sel.has(x.id)?' on':''}"><input type="checkbox" data-id="${x.id}"${PD.sel.has(x.id)?' checked':''}><div class="pt"><span class="pn">${esc(iTxt(x,z))}</span><small>${fd(x.date)}${z.shop?' <span class="ps">'+z.shop+'</span>':''}</small></div><span class="pk${z.kh?'':' no'}">${z.kh?R(z.kh):'daam nahi'}</span></label>`).join('')||'<p class="mu">Koi baaki saman nahi. Phir bhi advance / on-account payment likh sakte ho.</p>';
+ QA('#pymc button').forEach(b=>b.classList.toggle('on',b.dataset.m===Q('#pym').value));sumSel()}
 function payDlg(s,mode){const U=unpaid(s);PD={s,sel:new Set(mode==='all'?U.map(([x])=>x.id):[]),touched:0};Q('#pya2').value='';Q('#pym').value='cash';Q('#pyn').value='';Q('#pye').textContent='';drawPay();
  if(mode==='all'&&!Q('#pya2').value&&led(s).b>0)Q('#pya2').value=led(s).b/100;if(!Q('#pyd').open)Q('#pyd').showModal()}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.closest&&t.closest('#pyl')&&t.dataset.id){t.checked?PD.sel.add(t.dataset.id):PD.sel.delete(t.dataset.id);sumSel()}});
@@ -1216,7 +1255,7 @@ function drawRcl(){const L=sups(RL);Q('#rch').textContent='🧾 '+(RL?RL+' — '
 // ---------- Filters / post-render ----------
 function dtflt(){const F=Q('#v-saman').dataset.f||'',t=(DQ||'').trim().toLowerCase();QA('#v-saman .er').forEach(r=>r.classList.toggle('hid',!((!F||r.dataset.c.split('|').includes(F))&&(!t||r.dataset.k.includes(t)))));QA('#v-saman .dsec').forEach(s=>s.classList.toggle('hid',!s.querySelector('.er:not(.hid)')))}
 function fixPay(){QA('#v-saman .sc[data-s]').forEach(c=>{const s=c.dataset.s,u=unpaid(s).length,l=led(s);let p=c.querySelector('.pyr');if(!p){c.insertAdjacentHTML('beforeend','<div class="pyr"></div>');p=c.querySelector('.pyr')}
-  p.innerHTML=`<small>${u?'💰 Payment baaki: '+u+' saman entry'+(l.b>0?' • '+R(l.b):''):'✅ Sab saman ka payment ho chuka'}</small><button class="p" data-a="pay2" data-s="${esc(s)}">💵 Payment</button><button data-a="rcl" data-s="${esc(s)}">🧾 Receipts</button>`});
+  p.className='pyr'+(u?' bk':' dn');c.classList.toggle('bk',!!u);p.innerHTML=`<small>${u?'⏳ '+u+' saman ka payment baaki'+(l.b>0?' • '+R(l.b)+' dena':''):'✅ Sab saman ka payment ho chuka'}</small><button class="p" data-a="pay2" data-s="${esc(s)}">💵 Payment</button><button data-a="rcl" data-s="${esc(s)}">🧾 Receipts</button>`});
  QA('#sk2 .r').forEach(r=>{const b=r.querySelector('b'),p=r.querySelector('.pb');if(!b||!p)return;const s=canon(b.textContent.trim());p.innerHTML=`<button class="p" data-a="pay2" data-s="${esc(s)}">💵 Payment</button><button data-a="rcl" data-s="${esc(s)}">🧾 Receipts</button>`})}
 function post(){const el=Q('#v-saman');if(!el.classList.contains('hid')){const m=el.dataset.m||'day';
   if(m==='det'){el.innerHTML=detH(el.dataset.s,el.dataset.f||'');dtflt()}else if(m==='day'){const f=el.querySelector('.f2'),h=el.querySelector('h2');el.innerHTML=(h?h.outerHTML:'')+(f?f.outerHTML:'')+dayH();dtflt()}}fixPay()}
@@ -1434,5 +1473,165 @@ Object.assign(act,{
  x_cs:b=>{INS.cmp=b.dataset.p;if(INS.cmp==='c'&&!INS.c[0]){const t=S.date,mo=t.slice(0,7);INS.c=[mo+'-01',t,mAdd(mo,-1)+'-01',mLast(mAdd(mo,-1))]}draw()},
  x_cg:()=>{INS.c=[0,1,2,3].map(i=>Q('#xc'+i).value);draw()}});
 }catch(e){console.error('Naye features load nahi hue:',e)}})();
+</script>
+<style>
+nav .fab{flex:none;width:56px;height:56px;min-height:0;border-radius:50%;margin:-22px 4px 0;background:var(--ac);color:#fff;font-size:32px;font-weight:400;border:4px solid var(--bg);padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+:root[data-t=dark] nav .fab{color:#04210f}
+#fsh{position:fixed;inset:0;z-index:30}#fsh .fbg{position:absolute;inset:0;background:#0007}
+#fsh .fpn{position:absolute;left:0;right:0;bottom:0;max-width:720px;margin:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));animation:fup .22s ease-out}
+#fsh .fgr{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:0 auto 10px}#fsh h3{margin:0 0 10px;font-size:16px}
+#fsh .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#fsh .fg button{min-height:86px;border-radius:16px;font-size:16px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}#fsh .fg span{font-size:28px}
+@keyframes fup{from{transform:translateY(100%)}to{transform:none}}
+.slR{animation:slr .22s ease-out}.slL{animation:sll .22s ease-out}
+@keyframes slr{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes sll{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+p.emp{text-align:center;padding:16px 12px;border:1.5px dashed var(--bd);border-radius:14px;margin:8px 0}p.emp::before{content:attr(data-e);display:block;font-size:28px;margin-bottom:2px}
+#v-home .r[data-id]{touch-action:pan-y}
+:root[data-t=dark][data-bk]{--bg:#000;--cd:#0d0d0d;--bd:#222;--mu:#8a96a0}
+#snl .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<dialog id="snd"><div class="fm"><h2>♻️ Auto backup snapshots</h2><small>Roz raat ka snapshot (pichhle 14 din). "Wapas lao" se data merge ho jaata hai.</small><div id="snl" style="max-height:50vh;overflow:auto"></div><button data-a="snx">Band</button></div></dialog>
+<div id="fsh" class="hid"><div class="fbg" data-a="fx2"></div><div class="fpn"><div class="fgr"></div><h3>Kya likhna hai?</h3><div class="fg"><button data-a="fq" data-k="sale"><span>🛒</span>Bikri</button><button data-a="fq" data-k="saman"><span>📦</span>Saman aaya</button><button data-a="fq" data-k="kharcha"><span>💸</span>Kharcha</button><button data-a="fq" data-k="udhaar"><span>💰</span>Udhaar</button></div></div></div>
+<script>
+(()=>{const W=window,Q=s=>document.querySelector(s),QA=s=>document.querySelectorAll(s),vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const ist=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),yst=()=>new Date(Date.now()-864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),hr=()=>+new Date().toLocaleString('en-GB',{hour:'2-digit',hour12:false,timeZone:'Asia/Kolkata'});
+// + button (nav ke beech)
+Q('nav [data-a="v:stock"]').insertAdjacentHTML('beforebegin','<button class="fab" data-a="fab" aria-label="Naya likho">+</button>');
+// slide
+const ORD=['home','saman','att','stock','khata','more'],_sv=W.setv;let cur='home';
+W.setv=v=>{const o=ORD.indexOf(cur),n=ORD.indexOf(v);_sv(v);cur=v;const el=Q('#v-'+v);if(el&&o!==n){el.classList.remove('slL','slR');void el.offsetWidth;el.classList.add(o<0||n<0||n>o?'slR':'slL');setTimeout(()=>el.classList.remove('slL','slR'),300)}};
+// count-up
+const PV=new Map();
+function cu(){QA('#dash .c b,.hero b').forEach((el,i)=>{if(el.dataset.cu)return;el.dataset.cu=1;const k=(el.closest('#dash')?'d':'h')+i,m=el.textContent.match(/^(\D*?)(-?\d[\d,]*)(.*)$/);if(!m)return;const to=parseInt(m[2].replace(/,/g,''),10),from=PV.has(k)?PV.get(k):0;PV.set(k,to);if(isNaN(to)||from===to)return;const t0=performance.now();(function st(n){const p=Math.min(1,(n-t0)/550),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));el.textContent=m[1]+v.toLocaleString('en-IN')+m[3];if(p<1)requestAnimationFrame(st)})(t0)})}
+// friendly empty states
+function emp(){QA('p.mu:not(.emp)').forEach(p=>{const s=p.textContent.trim();if(!/^(Abhi|Koi|Is |Aaj kuch|Kuch nahi)/.test(s))return;p.classList.add('emp');p.dataset.e=/udhaar/i.test(s)?'🎉':/bikri/i.test(s)?'🛒':/saman/i.test(s)?'📦':/payment|receipt/i.test(s)?'🧾':'🌱'})}
+let ef=0;new MutationObserver(()=>{if(ef)return;ef=1;requestAnimationFrame(()=>{ef=0;emp()})}).observe(document.body,{childList:true,subtree:true});
+// AMOLED + auto backup buttons
+Q('#v-more .tg2').insertAdjacentHTML('beforeend','<button id="bkm" data-a="bkm"></button><button id="abt" data-a="abt"></button><button data-a="snl">♻️ Auto backup snapshots</button>');
+const lab=()=>{document.documentElement.toggleAttribute('data-bk',!!S.amoled);Q('#bkm').textContent='🖤 AMOLED black: '+(S.amoled?'ON':'OFF');Q('#abt').textContent='🌙 Raat ka auto backup: '+(S.ab===0?'OFF':'ON')};
+// snapshots (alag IndexedDB)
+const sdb=()=>new Promise((ok,no)=>{const r=indexedDB.open('smp-snap',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'d'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const sx=async(m,fn)=>{const d=await sdb();return new Promise((ok,no)=>{const tx=d.transaction('s',m),r=fn(tx.objectStore('s'));tx.oncomplete=()=>{d.close();ok(r&&r.result)};tx.onerror=()=>no(tx.error)})};
+let abb=0;async function autoBk(){if(abb||S.ab===0||!A.size)return;const d=ist();if(S.ad===d||!(hr()>=21||!S.ad||S.ad<yst()))return;abb=1;
+ try{const j=JSON.stringify({app:'smp',v:1,exported:new Date().toISOString(),auto:1,att:S.att||null,tx:[...A.values()]});
+  await sx('readwrite',s=>s.put({d,n:A.size,t:Date.now(),j}));const ks=(await sx('readonly',s=>s.getAllKeys())||[]).sort();for(const k of ks.slice(0,-14))await sx('readwrite',s=>s.delete(k));
+  try{dl('shop-auto-backup-'+d+'.json',j,'application/json')}catch(e){}
+  S.ad=d;S.lb=Date.now();await sv();render();toast('🌙 Auto backup ho gaya (Downloads mein file bhi)')}catch(e){console.error(e)}abb=0}
+setTimeout(autoBk,4000);setInterval(autoBk,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoBk()});
+Object.assign(act,{
+ fab:()=>{Q('#fsh').classList.remove('hid');vib(10)},fx2:()=>Q('#fsh').classList.add('hid'),
+ fq:b=>{const k=b.dataset.k;Q('#fsh').classList.add('hid');setv('home');setTimeout(()=>{const qi=Q('#q'),m=Q('[data-a="'+(k==='saman'?'md:in':'md:sale')+'"]');m&&m.click();setTimeout(()=>{if(k==='kharcha')qi.value='kharcha ';else if(k!=='saman')qi.value='';qi.oninput&&qi.oninput();qi.focus();if(k==='udhaar')toast('Aise likho: Battery sell 180 100 udhaar')},40)},30)},
+ bkm:async()=>{S.amoled=!S.amoled;if(S.amoled)S.theme='dark';await sv();th();render();lab()},
+ abt:async()=>{S.ab=S.ab===0?1:0;await sv();lab();toast(S.ab===0?'Auto backup band':'Auto backup chalu — roz raat 9 baje ke baad')},
+ snl:async()=>{const L=((await sx('readonly',s=>s.getAll()))||[]).sort((a,b)=>b.d.localeCompare(a.d));Q('#snl').innerHTML=L.map(x=>`<div class="r"><span><b>${x.d}</b><br><small>${x.n} entries</small></span><button data-a="snr" data-d="${x.d}">Wapas lao</button></div>`).join('')||'<p class="mu">Abhi koi snapshot nahi. Raat ko apne aap banega.</p>';emp();if(!Q('#snd').open)Q('#snd').showModal()},
+ snx:()=>Q('#snd').close(),
+ snr:async b=>{const d=b.dataset.d;if(!await ask(d+' ka snapshot wapas laayein?\nPurana data isse merge ho jaayega.',{ok:'Wapas lao'}))return;const g=await sx('readonly',s=>s.get(d));if(g){Q('#snd').close();imp(new File([g.j],'snap.json',{type:'application/json'}))}}});
+// vibration
+new MutationObserver(()=>{const t=Q('#toast');if(!t||t.classList.contains('hid'))return;vib(/fail|nahi hua|galat|mana|❌|🔒/i.test(t.textContent)?[25,40,25]:14)}).observe(Q('#toast'),{childList:true,subtree:true});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#pyl'))vib(8)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav button'))vib(6)});
+// swipe: dayein = payment, baayein = edit/delete
+let row=null,sx0=0,sy0=0,dx=0,lk=0;
+document.addEventListener('touchstart',e=>{const r=e.target.closest&&e.target.closest('#v-home .r[data-id]');if(!r||e.touches.length>1){row=null;return}row=r;sx0=e.touches[0].clientX;sy0=e.touches[0].clientY;dx=0;lk=0},{passive:true});
+document.addEventListener('touchmove',e=>{if(!row)return;const x=e.touches[0].clientX-sx0,y=e.touches[0].clientY-sy0;if(!lk){if(Math.abs(y)>12&&Math.abs(y)>Math.abs(x)){row=null;return}if(Math.abs(x)<14)return;lk=1}dx=x;row.style.transition='none';row.style.transform='translateX('+Math.max(-90,Math.min(90,x*.6))+'px)';row.style.background=x>0?'rgba(11,138,74,.25)':'rgba(255,170,0,.25)'},{passive:true});
+document.addEventListener('touchend',()=>{if(!row)return;const r=row;row=null;r.style.transition='transform .2s,background .2s';r.style.transform='';r.style.background='';if(!lk||Math.abs(dx)<70)return;
+ if(dx>0){const bt=r.querySelector('[data-a=pay][data-m=cash]');if(bt){vib(25);act.pay(bt)}else toast('Is entry ka payment pehle se confirm hai')}else{vib(15);act.edit(r)}});
+const _r=W.render;W.render=()=>{_r();try{cu();emp();lab()}catch(e){console.error(e)}};
+try{lab();if(!localStorage.getItem('swtip')){localStorage.setItem('swtip','1');setTimeout(()=>toast('Tip: entry ko dayein swipe = payment ✓, baayein = edit/delete'),3000)}}catch(e){}
+})();
+</script>
+<style>
+#fvi{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}#fvi.hid{display:none}
+#fvi button{flex:none;border-radius:99px;min-height:40px;padding:4px 14px;font-size:14px;white-space:nowrap}
+#fvi em{font-style:normal;margin-left:6px;background:var(--ac);color:#fff;border-radius:99px;padding:0 7px;font-size:12px}
+:root[data-t=dark] #fvi em{color:#04210f}
+#fvd .r,#std .r{display:flex;align-items:center;gap:8px}#fvd .r span{flex:1}
+#fvd .fvk{min-height:34px;border-radius:99px;margin:3px 3px 0 0;font-size:13px;padding:2px 12px}
+#std img{width:100%;border:1px solid var(--bd);border-radius:10px;background:#fff;display:block}
+</style>
+<dialog id="fvd"><div class="fm"><h2>⭐ Favourite items</h2><small>Jo cheezein roz bikti hain. Chip dabate hi bikri likh jaati hai.</small><div id="fvl"></div>
+<div class="f2"><input id="fvn" placeholder="Item (jaise Cover)"><input id="fvr" inputmode="decimal" placeholder="Rate ₹"></div>
+<button class="p" data-a="fva">+ Favourite jodo</button><div id="fvs"></div><button data-a="fvc">Band</button></div></dialog>
+<dialog id="std"><div class="fm"><h2 id="sth">📄 Statement</h2>
+<select id="stp"><option value="30">Pichhle 30 din</option><option value="90">Pichhle 90 din</option><option value="baaki">Sirf baaki saman</option><option value="sab">Shuru se sab</option></select>
+<img id="stim" alt="Statement"><div class="f2"><button class="p" data-a="stis">🖼️ Image bhejo</button><button class="p" data-a="stpd">📄 PDF bhejo</button></div><button data-a="stx">Band</button></div></dialog>
+<script>
+(()=>{const W=window,Q=s=>document.querySelector(s),QA=s=>document.querySelectorAll(s);
+const ist=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),fdt=d=>d.split('-').reverse().join('/');
+// ===== Favourite items =====
+Q('#sg').insertAdjacentHTML('afterend','<div id="fvi" class="hid"></div>');
+const inSale=()=>{const b=Q('#sg button.p');return !!b&&b.dataset.a==='md:sale'};
+function fvr(){const el=Q('#fvi'),F=S.favi||[];if(!inSale()){el.classList.add('hid');return}el.classList.remove('hid');const cnt={};
+ for(const x of A.values())if(x.date===S.date&&x.kind==='sale'&&x.status!=='cancelled'){const r=x.raw.toLowerCase();F.forEach((f,i)=>{if(r.startsWith(f.n.toLowerCase()+' sell'))cnt[i]=(cnt[i]||0)+1})}
+ el.innerHTML=F.map((f,i)=>`<button data-a="fvt" data-i="${i}">⭐ ${esc(f.n)} ${R(f.r*100)}${cnt[i]?'<em>×'+cnt[i]+'</em>':''}</button>`).join('')+`<button data-a="fvm">${F.length?'✏️':'⭐ Favourite items banao'}</button>`}
+function fvd(){const F=S.favi||[],cnt={},lr={};
+ for(const x of A.values()){if(x.kind!=='sale'||x.status==='cancelled')continue;const n=x.raw.replace(/[\d₹,.\/@]+/g,'').replace(/\b(udhaar|udhar|due|warranty|din|cost|sell|sale|pending|baki|baaki)\b/gi,'').replace(/\s+/g,' ').trim();if(!n||n.length>24)continue;const k=n.toLowerCase();cnt[k]=(cnt[k]||0)+1;if(!lr[k]||x.created>lr[k].c)lr[k]={n,r:Math.round(x.amt/100),c:x.created}}
+ const sg=Object.keys(cnt).filter(k=>lr[k].r>0&&!F.some(f=>f.n.toLowerCase()===k)).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
+ Q('#fvl').innerHTML=F.map((f,i)=>`<div class="r"><span><b>${esc(f.n)}</b></span><button data-a="fve" data-i="${i}">${R(f.r*100)}</button><button data-a="fvx" data-i="${i}">✕</button></div>`).join('')||'<p class="mu">Abhi koi favourite nahi. Neeche se chuno ya naya likho.</p>';
+ Q('#fvs').innerHTML=sg.length?'<small>Aksar bikne wale — tap karke favourite banao</small><div>'+sg.map(k=>`<button class="fvk" data-a="fvk" data-n="${esc(lr[k].n)}" data-r="${lr[k].r}">+ ${esc(lr[k].n)} ${R(lr[k].r*100)}</button>`).join('')+'</div>':''}
+const fsave=async()=>{await sv();fvd();fvr()};
+// ===== Statement =====
+const ST={s:'',p:'30',cv:null};
+function stData(s,p){const {SIx,canon}=W._SM,{led,cov,unpaid}=W._V10,cvv=cov(),days=p==='30'?30:p==='90'?90:0,from=days?new Date(Date.now()-days*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}):'';
+ const txt=(x,z)=>(z.items.length?z.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', '):x.raw)+(z.shop?' ['+z.shop+']':'');
+ const items=[],rets=[],pays=[];
+ if(p==='baaki')unpaid(s).slice().reverse().forEach(([x,z])=>items.push({d:x.date,t:txt(x,z),v:z.kh,pd:0}));
+ else for(const x of [...A.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created)){if(x.status==='cancelled'||(from&&x.date<from))continue;
+  if(x.kind==='stockin'){const z=SIx(x);if(z.sup!==s||z.ts==='try')continue;if(z.ret)rets.push({d:x.date,t:txt(x,z)});else items.push({d:x.date,t:txt(x,z),v:z.kh,ok:!!cvv[x.id]||x.paid>0,pd:x.paid||0})}
+  else if(x.kind==='suppay'&&x.sup&&canon(x.sup)===s)pays.push({d:x.date,t:[x.method,x.note].filter(Boolean).join(' • ')||'Payment',v:x.amt})}
+ const sum=a=>a.reduce((n,r)=>n+(r.v||0),0),l=led(s);
+ return{items:items.slice(-120),rets:rets.slice(-40),pays:pays.slice(-60),tot:sum(items),paid:p==='baaki'?l.d:sum(pays)+items.reduce((n,r)=>n+(r.pd||0),0),miss:items.filter(r=>!r.v).length,bal:l.b}}
+function stBuild(){const s=ST.s,p=ST.p,D=stData(s,p),W0=1080,P=44,F='Roboto,Arial,sans-serif',G='#0b8a4a',INK='#1b2430',MU='#6b7785',today=ist();
+ const days=p==='30'?30:p==='90'?90:0,from=days?new Date(Date.now()-days*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}):'';
+ const per=p==='baaki'?'Baaki saman (jinka payment baaki hai)':days?fdt(from)+' se '+fdt(today)+' tak':'Shuru se aaj tak';
+ const run=(c,dry)=>{let y=0;
+  const T=(t,x,yy,sz,col,wt,al)=>{c.font=(wt||400)+' '+sz+'px '+F;if(dry)return;c.fillStyle=col;c.textAlign=al||'left';c.fillText(t,x,yy)};
+  const RR=(x,yy,w,h,col)=>{if(dry)return;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x,yy,w,h,16):c.rect(x,yy,w,h);c.fill()};
+  const wrap=(t,mw,sz)=>{c.font='500 '+sz+'px '+F;const ls=[];let l='';for(const w of String(t).split(' ')){const n=l?l+' '+w:w;if(c.measureText(n).width>mw&&l){ls.push(l);l=w}else l=n}ls.push(l);return ls};
+  if(!dry){c.fillStyle='#fff';c.fillRect(0,0,W0,c.canvas.height);c.fillStyle=G;c.fillRect(0,0,W0,150)}
+  T(S.shop||'Meri Dukaan',P,66,40,'#fff',700);T('Hisaab Statement',P,112,26,'#d7f3e3');T(fdt(today),W0-P,112,24,'#d7f3e3',400,'right');
+  T('DUKAN',P,204,22,MU,600);T(s,P,254,46,INK,700);T(per,P,294,26,MU);
+  const bw=(W0-2*P-32)/3,bx=[['Saman ka jod',D.tot,INK],['Payment diya',D.paid,G],['Abhi tak baaki',D.bal,D.bal>0?'#b45309':G]];
+  bx.forEach(([lb,v,col],i)=>{const x=P+i*(bw+16);RR(x,322,bw,120,'#f3f6f9');T(lb,x+18,362,22,MU,600);T(R(v),x+18,416,38,col,700)});
+  y=442;
+  const sec=(title,rows,amt)=>{if(!rows.length)return;y+=26;T(title,P,y+30,30,G,700);y+=52;
+   rows.forEach((r,i)=>{const ls=wrap(r.t,600,26),h=Math.max(ls.length*34+22,r.ok?76:0);RR(P,y,W0-2*P,h,i%2?'#ffffff':'#f3f6f9');T(fdt(r.d),P+14,y+36,24,MU);ls.forEach((l,k)=>T(l,P+176,y+36+k*34,26,INK,500));
+    if(amt){T(r.v?R(r.v):'daam nahi',W0-P-14,y+36,r.v?27:22,r.v?INK:MU,r.v?700:400,'right');if(r.ok)T('✓ diya',W0-P-14,y+66,22,G,600,'right')}
+    y+=h})};
+  sec('Saman aaya',D.items,1);sec('Payment diya',D.pays,1);sec('Wapas / Return kiya',D.rets,0);
+  if(D.miss){y+=22;T(D.miss+' saman ka daam likha nahi, wo ₹ mein nahi joda gaya.',P,y+24,22,MU);y+=34}
+  y+=34;T('Dhanyavaad 🙏',W0/2,y+30,28,INK,600,'center');y+=64;T('Shop Manager se banaya',W0/2,y+20,20,MU,400,'center');y+=50;return y};
+ const H=run(document.createElement('canvas').getContext('2d'),true),cv=document.createElement('canvas');cv.width=W0;cv.height=Math.ceil(H);run(cv.getContext('2d'),false);ST.cv=cv;Q('#stim').src=cv.toDataURL('image/jpeg',.85)}
+function pdfFrom(cv){const j=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),jb=new Uint8Array(j.length);for(let i=0;i<j.length;i++)jb[i]=j.charCodeAt(i);
+ const w=595,h=Math.round(595*cv.height/cv.width*100)/100,enc=new TextEncoder(),parts=[],off=[];let len=0;
+ const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length},obj=(n,b)=>{off[n]=len;add(n+' 0 obj\n'+b+'\nendobj\n')};
+ add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+ off[4]=len;add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jb.length}>>\nstream\n`);add(jb);add('\nendstream\nendobj\n');
+ const c=`q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;obj(5,`<</Length ${c.length}>>\nstream\n${c}\nendstream`);
+ const x0=len;add('xref\n0 6\n0000000000 65535 f \n');for(let n=1;n<=5;n++)add(String(off[n]).padStart(10,'0')+' 00000 n \n');
+ add(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x0}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+async function stShare(kind){const cv=ST.cv;if(!cv)return;const nm='Statement-'+ST.s.replace(/[^\w]+/g,'-')+'-'+ist();let blob,type,ext;
+ if(kind==='img'){blob=await new Promise(r=>cv.toBlob(r,'image/png'));type='image/png';ext='png'}else{blob=pdfFrom(cv);type='application/pdf';ext='pdf'}
+ const f=new File([blob],nm+'.'+ext,{type});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ST.s+' ka hisaab'});return}}catch(e){if(e.name==='AbortError')return}
+ dl(nm+'.'+ext,blob,type);toast('File download ho gayi — WhatsApp mein attach kar do')}
+function stb(){QA('#v-saman .sc[data-s] .pyr').forEach(p=>{if(!p.querySelector('[data-a=stm]'))p.insertAdjacentHTML('beforeend','<button data-a="stm" data-s="'+esc(p.closest('.sc').dataset.s)+'" style="grid-column:1/-1">📄 Statement (image / PDF)</button>')})}
+Q('#stp').onchange=()=>{ST.p=Q('#stp').value;try{stBuild()}catch(e){toast('Statement fail: '+e.message)}};
+Object.assign(act,{
+ fvt:async b=>{const f=(S.favi||[])[+b.dataset.i];if(!f||!inSale())return;const qi=Q('#q'),old=qi.value,raw=f.n+' sell '+f.r;qi.value=raw;qi.oninput&&qi.oninput();
+  const n0=A.size;await act.qs();qi.value=old;qi.oninput&&qi.oninput();
+  if(A.size>n0){const x=[...A.values()].sort((a,b)=>b.created-a.created)[0];if(x&&x.raw===raw)toast('✓ '+f.n+' '+R(f.r*100)+' likh diya',async()=>{try{await del(x);render()}catch(e){toast('Undo fail: '+e.message)}})}},
+ fvm:()=>{fvd();if(!Q('#fvd').open)Q('#fvd').showModal()},fvc:()=>{Q('#fvd').close();fvr()},
+ fva:async()=>{const n=Q('#fvn').value.trim(),r=parseFloat(Q('#fvr').value);if(!n||!(r>0))return toast('Item ka naam aur rate (₹) likho');if((S.favi||[]).length>=12)return toast('Max 12 favourite');S.favi=[...(S.favi||[]),{n,r:Math.round(r*100)/100}];Q('#fvn').value='';Q('#fvr').value='';await fsave()},
+ fvk:async b=>{if((S.favi||[]).length>=12)return toast('Max 12 favourite');S.favi=[...(S.favi||[]),{n:b.dataset.n,r:+b.dataset.r}];await fsave()},
+ fvx:async b=>{S.favi=(S.favi||[]).filter((_,i)=>i!==+b.dataset.i);await fsave()},
+ fve:async b=>{const f=(S.favi||[])[+b.dataset.i];if(!f)return;const v=await ask(f.n+' ka naya rate (₹)',{inp:1,ok:'Save'});const r=parseFloat(v);if(r>0){f.r=r;await fsave()}},
+ stm:b=>{ST.s=b.dataset.s;ST.p='30';Q('#stp').value='30';Q('#sth').textContent='📄 '+ST.s+' ka statement';if(!Q('#std').open)Q('#std').showModal();try{stBuild()}catch(e){toast('Statement fail: '+e.message)}},
+ stis:()=>stShare('img'),stpd:()=>stShare('pdf'),stx:()=>Q('#std').close()});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-a^="md:"]'))setTimeout(()=>{try{fvr()}catch(x){}},60)});
+const _r=W.render;W.render=()=>{_r();try{fvr();stb()}catch(e){console.error(e)}};
+try{fvr();stb()}catch(e){}
+})();
 </script>
 </body></html>
