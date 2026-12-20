@@ -569,7 +569,7 @@ function supOf2(raw){const t=raw.trim(),low=t.toLowerCase();if(/^shop\b/i.test(t
 function items(rest){rest=rest.replace(/\bshop\s*[12]\b/ig,' ').replace(/\b(return|done|wapas|try)\b/ig,' ');
  return rest.split(/\s*(?:\+|,|\band\b|\baur\b)\s*/i).map(p=>{p=p.replace(/₹\s*\d+|(?<![A-Za-z\d])\d+\s*₹|\b(?:kharid|rs)\s*\d+/ig,' ');let q=1,m;
   if(m=p.match(/(?<![A-Za-z])(\d+)\s*(?:pieces?|pcs?|box|sets?|nos)\b/i)){q=+m[1];p=p.replace(m[0],' ')}else if((m=p.match(/\bx\s*(\d+)\b/i))&&+m[1]<=50){q=+m[1];p=p.replace(m[0],' ')}
-  const n=p.replace(/\s+/g,' ').trim().toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');return n.length>1?{n:nk(n),q}:null}).filter(Boolean)}
+  const n=p.replace(/\s+/g,' ').trim().toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'');return n.length>1?{n:nk(n),o:n,q}:null}).filter(Boolean)}
 W._sc=new Map();const SIx0=x=>{const r=supOf2(x.raw),m=x.raw.match(/shop\s*([12])/i);return{sup:canon(x.sup||r.sup)||'Naam nahi',items:items(r.rest),ret:!!x.ts||/\breturn\b|\bwapas\b/i.test(x.raw),ts:x.ts||'',shop:x.shop||(m?'Shop '+m[1]:''),kh:x.ts?null:x.cst!=null?x.cst:/₹|\brs\b|kharid/i.test(x.raw)&&x.amt?x.amt:null}};const SIx=x=>{const k=x.raw+'\u0001'+x.sup+'\u0001'+x.ts+'\u0001'+x.shop+'\u0001'+x.cst+'\u0001'+x.amt;let v=W._sc.get(k);if(!v){v=SIx0(x);W._sc.set(k,v)}return v};
 //pure>
 // ---------- CSS ----------
@@ -603,7 +603,7 @@ function stkv(){const m=Object.values(stock()).sort((a,b)=>(a.q<=a.m?0:1)-(b.q<=
  (m.map(i=>{const sh=Object.entries(i.sh).map(e=>e[0]+': '+e[1]).join(', '),n=esc(i.n);return `<div class="r ${i.q<=i.m?'unverified':'k-sale'}"><div style="display:flex;justify-content:space-between;align-items:center"><b>${n}</b><b style="font-size:22px">${i.q}</b></div><div class="bd">aaya ${i.a} − bika ${i.s}${i.b?' + adjust '+i.b:''}${sh?' • '+sh:''}${i.q<=i.m?' • <i>⚠ KAM STOCK</i>':''}</div><div class="pb"><button data-a="sa" data-n="${n}" data-d="1">+1</button><button data-a="sa" data-n="${n}" data-d="-1">−1</button><button data-a="sc" data-n="${n}">✏️ Ginti</button><button data-a="sm" data-n="${n}">🔔 Alert</button></div></div>`}).join('')||'<p class="mu">Abhi koi item nahi. "📦 Saman aaya" mein likho ya upar ＋ dabao.</p>')}
 // ---------- Saman page ----------
 function saman(){const el=Q('#v-saman'),mode=el.dataset.m||'day',L=[...A.values()].filter(x=>x.kind==='stockin'&&x.status!=='cancelled').sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
- const line=(x,z)=>`<div data-a="edit" data-id="${x.id}" style="padding:4px 0;border-top:1px solid var(--bd)">${z.items.length?z.items.map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw)}${z.shop?' <small>['+z.shop+']</small>':''}${z.ts?' <i>'+TL[z.ts]+'</i>':z.ret?' <i>↩ return</i>':''}${z.kh?' <small>kharid '+R(z.kh)+'</small>':''}</div>`;
+ const line=(x,z)=>`<div data-a="edit" data-id="${x.id}" style="padding:4px 0;border-top:1px solid var(--bd)">${z.items.length?z.items.map(i=>esc(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw)}${z.shop?' <small>['+z.shop+']</small>':''}${z.ts?' <i>'+TL[z.ts]+'</i>':z.ret?' <i>↩ return</i>':''}${z.kh?' <small>kharid '+R(z.kh)+'</small>':''}</div>`;
  let h=`<h2>📦 Dusri dukan se saman</h2><div class="f2"><button data-a="smd" data-m="day"${mode==='day'?' class="p"':''}>📅 Din ke hisaab se</button><button data-a="smd" data-m="sup"${mode==='sup'?' class="p"':''}>🏪 Dukan ke hisaab se</button></div>`;
  if(mode==='day'){const D={};for(const x of L)(D[x.date]=D[x.date]||[]).push(x);const ds=Object.keys(D).sort().reverse();if(!D[S.date])ds.unshift(S.date);
   h+=ds.map(d=>{const g={};for(const x of D[d]||[]){const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z])}
@@ -633,7 +633,7 @@ const _q=W.qs;W.qs=async()=>{const v=q.value.trim();if(!v||busy)return _q();
  if(Q('#sg button.p').dataset.a!=='md:in')return _q();
  if(lk(S.date))return toast('🔒 Ye din band hai. Pehle "Din kholo" dabao.');
  busy=1;try{const z=supOf2(v),p=parse(v),r=mk({raw:v,kind:'stockin',cat:'Saman aaya',amt:/₹|\brs\b|kharid/i.test(v)?p.amt:null,out:null,method:null,shop:p.shop,status:'ok'});r.sup=z.sup||null;r.paid=p.spaid==null?null:p.spaid;
-  await put(r,'add');q.value='';localStorage.d='';const it=items(z.rest);Q('#pv').textContent='';render();toast('📦 '+(z.sup||'Naam nahi')+': '+(it.length?it.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', '):'save ho gaya'))}catch(e){toast('SAVE NAHI HUA: '+e.message)}busy=0;q.focus()};
+  await put(r,'add');q.value='';localStorage.d='';const it=items(z.rest);Q('#pv').textContent='';render();toast('📦 '+(z.sup||'Naam nahi')+': '+(it.length?it.map(i=>(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):'save ho gaya'))}catch(e){toast('SAVE NAHI HUA: '+e.message)}busy=0;q.focus()};
 W._SM={SIx,canon,stock,items,supOf2,DEF,TL};
 // ---------- Acts ----------
 Object.assign(act,{qs:W.qs,
@@ -652,7 +652,7 @@ Object.assign(act,{qs:W.qs,
 (()=>{const W=window,Q=s=>document.querySelector(s),LK=()=>S.lock||(S.lock={}),lk=d=>!!LK()[d],{SIx,canon,items,TL}=W._SM;
 KL.xfer='Shop → Shop';['#f_kind','#sk'].forEach(s=>Q(s).insertAdjacentHTML('beforeend','<option value="xfer">Shop → Shop</option>'));
 // ---------- Dukan ka poora detail (date ke hisaab se) ----------
-const line=(x,z)=>`<div data-a="edit" data-id="${x.id}" style="padding:4px 0;border-top:1px solid var(--bd)">${z.items.length?z.items.map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw)}${z.shop?' <small>['+z.shop+']</small>':''}${z.ts?' <i>'+TL[z.ts]+'</i>':z.ret?' <i>↩ return</i>':''}${z.kh?' <small>kharid '+R(z.kh)+'</small>':''}</div>`;
+const line=(x,z)=>`<div data-a="edit" data-id="${x.id}" style="padding:4px 0;border-top:1px solid var(--bd)">${z.items.length?z.items.map(i=>esc(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw)}${z.shop?' <small>['+z.shop+']</small>':''}${z.ts?' <i>'+TL[z.ts]+'</i>':z.ret?' <i>↩ return</i>':''}${z.kh?' <small>kharid '+R(z.kh)+'</small>':''}</div>`;
 function det(){const el=Q('#v-saman'),s=el.dataset.s,L=[...A.values()].filter(x=>x.kind==='stockin'&&x.status!=='cancelled').map(x=>[x,SIx(x)]).filter(([x,z])=>z.sup===s).sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[0].created-a[0].created);
  const D={},tot={};let pcs=0,kh=0,pd=0;
  for(const[x,z]of L){(D[x.date]=D[x.date]||[]).push([x,z]);kh+=z.kh||0;pd+=x.paid||0;if(!z.ret)for(const i of z.items){tot[i.n]=(tot[i.n]||0)+i.q;pcs+=i.q}}
@@ -722,7 +722,7 @@ const _fs=W.fs;W.fs=async()=>{const id=cur&&cur.id,ids=new Set(A.keys()),v=Q('#f
 // ---------- Try & Return page ----------
 function trypg(){const el=Q('#v-saman'),L=[...A.values()].filter(x=>x.kind==='stockin'&&x.status!=='cancelled').sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created),
  dy=d=>{const n=Math.max(0,Math.round((new Date(TD())-new Date(d))/864e5));return n?n+' din se':'aaj aaya'},
- txt=(x,z)=>(z.items.length?z.items.map(i=>esc(i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw))+(z.shop?' <small>['+z.shop+']</small>':''),
+ txt=(x,z)=>(z.items.length?z.items.map(i=>esc(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):esc(x.raw))+(z.shop?' <small>['+z.shop+']</small>':''),
  grp=f=>{const g={};for(const x of L.filter(f)){const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z])}return g},
  T=grp(x=>x.ts==='try'),Rt=grp(x=>x.ts==='ret'),lag=L.filter(x=>x.ld===S.date&&!x.ts),bad=L.filter(x=>x.ts==='bad').slice(-8),cnt=g=>Object.values(g).reduce((a,b)=>a+b.length,0),
  bt=x=>`<div class="pb"><button data-a="tsl" data-id="${x.id}">✅ Laga</button><button data-a="tsr" data-id="${x.id}">↩ Return</button><button data-a="tsb" data-id="${x.id}">🗑 Kharab</button></div>`;
@@ -750,7 +750,7 @@ Object.assign(act,{qs:W.qs,fs:W.fs,
   try{await bulk(L.map(x=>({...x,ts:'retd',rd:S.date})));render();toast('✔ '+s+': wapas kar diya',async()=>{try{await bulk(o);render()}catch(e){}})}catch(e){toast('Fail: '+e.message)}},
  tsw:async b=>{const s=b.dataset.s,L=[...A.values()].filter(x=>x.ts==='ret'&&x.status!=='cancelled'&&SIx(x).sup===s);if(!L.length)return;S.sph=S.sph||{};let p=S.sph[s];
   if(!p){p=await ask(s+' ka WhatsApp number (10 digit):',{inp:1,num:1,ok:'Save'});if(!p)return;p=p.replace(/\D/g,'').slice(-10);if(p.length!==10)return toast('Number galat hai');S.sph[s]=p;sv()}
-  const li=L.map(x=>{const z=SIx(x);return '• '+(z.items.length?z.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', '):x.raw)}).join('\n');
+  const li=L.map(x=>{const z=SIx(x);return '• '+(z.items.length?z.items.map(i=>(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):x.raw)}).join('\n');
   open('https://wa.me/91'+p+'?text='+encodeURIComponent(`Namaste ${s} ji, ${S.shop} se. Ye saman wapas bhej raha hoon:\n${li}\nDhanyavaad 🙏`),'_blank')}});
 })();
 
@@ -1160,7 +1160,7 @@ const led=s=>{const e=lcache().L[s]||{k:0,d:0};return{k:e.k,d:e.d,b:e.k-e.d}};
 const cov=()=>{const m={};for(const x of A.values())if(x.kind==='suppay'&&x.status!=='cancelled'&&x.pi)for(const p of x.pi)m[p.id]=x;return m};
 let LC={v:-1};const lcache=()=>{const sk=JSON.stringify(S.sups||0);if(LC.v===W._dv&&LC.k===sk)return LC;const L={},U={},cv=cov();for(const x of A.values()){if(x.status==='cancelled')continue;if(x.kind==='stockin'){const z=SIx(x),e=L[z.sup]||(L[z.sup]={k:0,d:0});e.k+=z.kh||0;e.d+=x.paid||0;if(!x.ts&&!z.ret&&!cv[x.id])(U[z.sup]=U[z.sup]||[]).push([x,z])}else if(x.kind==='suppay'&&x.sup){const s=canon(x.sup),e=L[s]||(L[s]={k:0,d:0});e.d+=x.amt||0}}for(const s in U)U[s].sort((a,b)=>b[0].date.localeCompare(a[0].date)||b[0].created-a[0].created);return LC={v:W._dv,k:sk,L,U}};
 const unpaid=s=>lcache().U[s]||[];
-const iTxt=(x,z)=>z.items.length?z.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', '):x.raw;
+const iTxt=(x,z)=>z.items.length?z.items.map(i=>(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):x.raw;
 function rcText(r){const ln='------------------------------',L=r.pl||[];
  return['🧾 *PAYMENT RECEIPT*','*'+S.shop+'*','Receipt No: '+r.rno,'Date: '+new Date(r.created).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'}),'Dukan: '+r.sup,ln,
  L.length?'Saman jinka payment hua:':'Saman: kisi khaas saman se nahi joda (on account)',...L.map((p,i)=>(i+1)+'. '+fd(p.d)+' — '+p.t),ln,'Amount diya: '+R(r.amt)+' ('+(ML[r.method]||r.method)+')',
@@ -1169,7 +1169,7 @@ async function paySave(s,ids,amt,method,note){if(!(amt>0))throw Error('Amount (�
  const l=led(s),n=(S.rn||0)+1,pl=ids.map(id=>{const x=A.get(id),z=SIx(x);return{id,d:x.date,t:iTxt(x,z),k:z.kh||null}}),
  r=mk({raw:s+': supplier ko diya '+amt/100,kind:'suppay',cat:'Supplier payment',amt,out:null,method,shop:null,status:'ok'});
  Object.assign(r,{sup:s,rno:'R-'+String(n).padStart(4,'0'),pi:pl.map(p=>({id:p.id})),pl,note:note||'',bal:l.b-amt});await put(r,'add');S.rn=n;await sv();return r}
-const rowH=(x,z,cv)=>{const r=cv[x.id];return`<div class="er" data-a="edit" data-id="${x.id}" data-c="${esc([...new Set(z.items.map(i=>cat(i.n)))].join('|'))}" data-k="${esc((iTxt(x,z)+' '+x.raw).toLowerCase())}">${z.items.length?z.items.map(i=>`<span class="tc">${esc(i.n)}${i.q>1?' ×'+i.q:''}</span>`).join(''):`<span>${esc(x.raw)}</span>`}${z.shop?` <small>[${z.shop}]</small>`:''}${z.ts?` <i>${TL[z.ts]}</i>`:z.ret?' <i>↩ return</i>':''}${z.kh?` <small>${R(z.kh)}</small>`:''}${r?` <span class="pdb" data-a="rcv" data-id="${r.id}">✅ Paid • ${esc(r.rno||'')}</span>`:(!z.ts&&!z.ret?' <span class="upb">⏳ baaki</span>':'')}</div>`};
+const rowH=(x,z,cv)=>{const r=cv[x.id];return`<div class="er" data-a="edit" data-id="${x.id}" data-c="${esc([...new Set(z.items.map(i=>cat(i.n)))].join('|'))}" data-k="${esc((iTxt(x,z)+' '+x.raw).toLowerCase())}">${z.items.length?z.items.map(i=>`<span class="tc">${esc(i.o||i.n)}${i.q>1?' ×'+i.q:''}</span>`).join(''):`<span>${esc(x.raw)}</span>`}${z.shop?` <small>[${z.shop}]</small>`:''}${z.ts?` <i>${TL[z.ts]}</i>`:z.ret?' <i>↩ return</i>':''}${z.kh?` <small>${R(z.kh)}</small>`:''}${r?` <span class="pdb" data-a="rcv" data-id="${r.id}">✅ Paid • ${esc(r.rno||'')}</span>`:(!z.ts&&!z.ret?' <span class="upb">⏳ baaki</span>':'')}</div>`};
 const rcRows=(L,sup)=>L.map(x=>x.rno?`<div class="r ${x.status==='cancelled'?'':'k-sale'}" data-a="rcv" data-id="${x.id}" style="cursor:pointer"><b>${esc(x.rno)}</b> • ${fd(x.date)} • <b>${R(x.amt)}</b> <small>(${ML[x.method]||esc(x.method||'')})</small>${sup?'<br><small>🏪 '+esc(canon(x.sup))+'</small>':''}${x.pl&&x.pl.length?'<br><small>'+x.pl.length+' saman: '+esc(x.pl.slice(0,2).map(p=>p.t).join(' | ').slice(0,70))+(x.pl.length>2?'…':'')+'</small>':'<br><small>on account</small>'}${x.status==='cancelled'?' <i>❌ CANCELLED</i>':''}</div>`:`<div class="r"><b>Payment</b> • ${fd(x.date)} • <b>${R(x.amt)}</b> <small>(${ML[x.method]||esc(x.method||'')}) • purani entry, receipt nahi</small>${x.status==='cancelled'?' <i>❌ CANCELLED</i>':''}</div>`).join('')||'<p class="mu">Abhi koi payment nahi.</p>';
 const sups=s=>[...A.values()].filter(x=>x.kind==='suppay'&&x.sup&&(!s||canon(x.sup)===s)).sort((a,b)=>b.created-a.created);
 let DQ='';
@@ -1573,7 +1573,7 @@ const fsave=async()=>{await sv();fvd();fvr()};
 // ===== Statement =====
 const ST={s:'',p:'30',cv:null};
 function stData(s,p){const {SIx,canon}=W._SM,{led,cov,unpaid}=W._V10,cvv=cov(),days=p==='30'?30:p==='90'?90:0,from=days?new Date(Date.now()-days*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}):'';
- const txt=(x,z)=>(z.items.length?z.items.map(i=>i.n+(i.q>1?' ×'+i.q:'')).join(', '):x.raw)+(z.shop?' ['+z.shop+']':'');
+ const txt=(x,z)=>(z.items.length?z.items.map(i=>(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):x.raw)+(z.shop?' ['+z.shop+']':'');
  const items=[],rets=[],pays=[];
  if(p==='baaki')unpaid(s).slice().reverse().forEach(([x,z])=>items.push({d:x.date,t:txt(x,z),v:z.kh,pd:0}));
  else for(const x of [...A.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created)){if(x.status==='cancelled'||(from&&x.date<from))continue;
@@ -1632,6 +1632,52 @@ Object.assign(act,{
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-a^="md:"]'))setTimeout(()=>{try{fvr()}catch(x){}},60)});
 const _r=W.render;W.render=()=>{_r();try{fvr();stb()}catch(e){console.error(e)}};
 try{fvr();stb()}catch(e){}
+})();
+</script>
+<style>
+#owb{position:fixed;inset:0;z-index:40}#owb .fbg{position:absolute;inset:0;background:#0007}
+#owb .fpn{position:absolute;left:0;right:0;bottom:0;max-width:720px;margin:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 14px calc(18px + env(safe-area-inset-bottom));animation:fup .22s ease-out;display:grid;gap:8px}
+#owb .fgr{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:0 auto}#owb h3{margin:0}
+#owb pre{max-height:34vh;overflow:auto;white-space:pre-wrap;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px;font-size:13px;margin:0;font-family:inherit}
+#owd .ow1{display:flex;align-items:center;gap:10px;margin:8px 0}#owd .ow1 input{width:22px;height:22px;min-height:0}#owd textarea{min-height:150px;font-size:13px}
+</style>
+<dialog id="owd"><div class="fm"><h2>🌆 Roz ki list — owner ko</h2><small>Roz is time par aaj ka poora hisaab taiyar hoke owner ke WhatsApp par bhejne ke liye aa jaayega. Bas ek tap.</small>
+<label>Owner ka WhatsApp number<input id="own" inputmode="numeric" maxlength="10" placeholder="10 digit"></label>
+<label>Roz kitne baje<input id="owt" type="time"></label>
+<div class="ow1"><input type="checkbox" id="owon"><span>Roz ki list chalu</span></div>
+<small>Aaj ki list ka preview:</small><textarea id="owp" readonly></textarea>
+<div class="f2"><button class="p" data-a="ows">Save</button><button data-a="owg">📤 Abhi bhejo</button></div><button data-a="owx">Band</button></div></dialog>
+<div id="owb" class="hid"><div class="fbg" data-a="owl"></div><div class="fpn"><div class="fgr"></div><h3>🌆 Shaam ki list taiyar hai</h3><small>Aaj ka poora hisaab owner ko bhejna hai.</small><pre id="owpv"></pre><button class="p" data-a="owg" style="min-height:52px;font-size:17px">📤 Owner ko WhatsApp par bhejo</button><button data-a="owl">Baad mein (30 min)</button></div></div>
+<script>
+(()=>{const W=window,Q=s=>document.querySelector(s);
+const ist=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}),nowhm=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'}),fdt=d=>d.split('-').reverse().join('/');
+function dailyText(d){const {SIx,canon}=W._SM,{cov,led}=W._V10,cvv=cov(),all=[...A.values()].filter(x=>x.status!=='cancelled'),day=all.filter(x=>x.date===d);
+ const ST=(x,z)=>z.ts==='retd'?'✔ wapas kiya':z.ts==='ret'?'↩ wapas karna':z.ts==='try'?'🧪 try':z.ts==='bad'?'🗑 kharab':z.ret?'↩ return':(cvv[x.id]||x.paid>0)?'✅ paid':'⏳ baaki';
+ const g={},si=day.filter(x=>x.kind==='stockin');let pcs=0;
+ si.forEach(x=>{const z=SIx(x);(g[z.sup]=g[z.sup]||[]).push([x,z]);if(!z.ret&&!z.ts)pcs+=z.items.reduce((a,i)=>a+i.q,0)});
+ const wk=new Date(d+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long'});
+ let o='🌆 *'+(S.shop||'Meri Dukaan')+'* — Aaj ka hisaab\n📅 '+fdt(d)+' ('+wk+')\n';const sk=Object.keys(g);
+ if(sk.length){o+='\n📦 *SAMAN* — '+si.length+' entry • '+sk.length+' dukan • '+pcs+' piece\n';
+  sk.forEach(s=>{o+='🏪 *'+s+'*\n';g[s].forEach(([x,z])=>{o+='  • '+(z.items.length?z.items.map(i=>(i.o||i.n)+(i.q>1?' ×'+i.q:'')).join(', '):x.raw)+(z.shop?' ['+z.shop+']':'')+' — '+ST(x,z)+'\n'})})}
+ const pays=day.filter(x=>x.kind==='suppay');
+ if(pays.length){o+='\n💵 *PAYMENT DIYA* — '+R(pays.reduce((a,x)=>a+(x.amt||0),0))+'\n';pays.forEach(x=>{o+='  • '+canon(x.sup)+' '+R(x.amt)+(x.method?' ('+x.method+')':'')+'\n'})}
+ const m=sum(day);o+='\n🛒 *BIKRI* '+R(m.sales)+'\n  Cash '+R(m.cash)+' • UPI '+R(m.upi)+' • Udhaar '+R(m.cr)+'\n  Kharcha '+R(m.exp)+(m.unv?'\n  ⚠ Payment confirm baaki: '+R(m.unv):'')+'\n';
+ const sups=[...new Set(all.filter(x=>x.kind==='stockin').map(x=>SIx(x).sup))],bk=sups.map(s=>[s,led(s).b]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);
+ if(bk.length){o+='\n⏳ *DUKAN KA PAYMENT BAAKI* — '+R(bk.reduce((a,b)=>a+b[1],0))+'\n';bk.slice(0,10).forEach(([s,v])=>{o+='  • '+s+': '+R(v)+'\n'})}
+ const rt=all.filter(x=>x.kind==='stockin'&&x.ts==='ret');if(rt.length)o+='\n↩ *WAPAS KARNA BAAKI* — '+rt.length+' saman\n';
+ o+='\nDhanyavaad 🙏';return o.length>3600?o.slice(0,3550)+'\n…(list lambi hai)':o}
+let owSn=0;
+function chk(){if(!S.owon||!S.own)return;const d=ist();if(S.owd===d||Date.now()<owSn||nowhm()<(S.owt||'19:00')||!Q('#owb').classList.contains('hid')||document.querySelector('dialog[open]'))return;
+ if(!A.size||![...A.values()].some(x=>x.date===d&&x.status!=='cancelled'))return;
+ Q('#owpv').textContent=dailyText(d);Q('#owb').classList.remove('hid')}
+Q('#v-more .tg2').insertAdjacentHTML('beforeend','<button data-a="owm">🌆 Roz ki list (owner ko)</button>');
+Object.assign(act,{
+ owm:()=>{Q('#own').value=S.own||'';Q('#owt').value=S.owt||'19:00';Q('#owon').checked=!!S.owon;Q('#owp').value=dailyText(ist());if(!Q('#owd').open)Q('#owd').showModal()},
+ ows:async()=>{const p=Q('#own').value.replace(/\D/g,'').slice(-10),on=Q('#owon').checked;if(on&&p.length!==10)return toast('10 digit ka number likho');S.own=p;S.owt=Q('#owt').value||'19:00';S.owon=on&&p.length===10;await sv();Q('#owd').close();toast(S.owon?'✓ Roz '+S.owt+' baje list taiyar hogi':'Roz ki list band');chk()},
+ owg:()=>{const p=((Q('#owd').open?Q('#own').value:'')||S.own||'').replace(/\D/g,'').slice(-10);if(p.length!==10){toast('Pehle owner ka number daalo');if(!Q('#owd').open)act.owm();return}
+  const d=ist();open('https://wa.me/91'+p+'?text='+encodeURIComponent(dailyText(d)),'_blank');Q('#owb').classList.add('hid');if(nowhm()>=(S.owt||'19:00')){S.owd=d;sv()}},
+ owl:()=>{owSn=Date.now()+30*60*1000;Q('#owb').classList.add('hid')},owx:()=>Q('#owd').close()});
+setTimeout(chk,6000);setInterval(chk,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 })();
 </script>
 </body></html>
